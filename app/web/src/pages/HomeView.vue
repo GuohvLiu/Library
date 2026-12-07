@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { RouterLink } from "vue-router";
+import MeterStat from "../components/MeterStat.vue";
 import ProjectCard from "../components/ProjectCard.vue";
-import { projects, updates } from "../data/site";
+import SparkLine from "../components/SparkLine.vue";
+import { projects, updates, usage } from "../data/site";
 
 const stats = [
   { value: "1", label: "个项目" },
   { value: "44", label: "章规划" },
   { value: "12.07", label: "建站" }
 ];
+
+const peak = computed(() => Math.max(...usage.requests.map((item) => item.value)));
+const peakPercent = computed(() => ((peak.value / 100000) * 100).toFixed(1));
 </script>
 
 <template>
@@ -45,6 +51,26 @@ const stats = [
         <span class="row__title">{{ item.title }}</span>
         <span class="row__project">{{ item.project }}</span>
       </RouterLink>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <h2 class="section__title">本站用量</h2>
+      <span class="section__meta">每 6 小时取一次快照 · 当前为示意数据</span>
+    </div>
+    <div class="meters">
+      <MeterStat v-for="item in usage.meters" :key="item.label" v-bind="item" />
+    </div>
+    <div class="chart">
+      <div class="chart__head">
+        <span class="chart__title">近七日请求</span>
+        <span class="chart__note">峰值 {{ peak.toLocaleString() }} · 占日上限 {{ peakPercent }}%</span>
+      </div>
+      <SparkLine
+        :points="usage.requests.map((item) => item.value)"
+        :labels="usage.requests.map((item) => item.date)"
+      />
     </div>
   </section>
 </template>
@@ -185,8 +211,43 @@ const stats = [
   font-size: 11px;
 }
 
+.meters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.chart {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: var(--lib-radius-md);
+  background-color: var(--lib-color-panel);
+}
+
+.chart__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart__title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.chart__note {
+  margin-left: auto;
+  color: var(--lib-color-text-muted);
+  font-size: 11px;
+}
+
 @media (max-width: 1023px) {
   .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .meters {
     grid-template-columns: repeat(2, 1fr);
   }
 }
