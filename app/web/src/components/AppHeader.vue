@@ -80,19 +80,25 @@ const isDark = computed(() => mode.value === "dark");
 .header__word {
   font-size: 16px;
   font-weight: 650;
+  line-height: 1;
   letter-spacing: -0.015em;
 }
 
 .header__nav {
   display: flex;
+  align-items: center;
   gap: 2px;
 }
 
 .header__link {
-  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding-inline: 10px;
   border-radius: 7px;
   color: var(--lib-color-text-secondary);
   font-size: 13.5px;
+  line-height: 1;
   transition:
     background-color 0.15s,
     color 0.15s;

@@ -7,6 +7,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import("../pages/HomeView.vue")
   },
   {
+    path: "/cloud-shelf",
+    name: "book",
+    component: () => import("../pages/BookView.vue")
+  },
+  {
     path: "/:pathMatch(.*)*",
     name: "not-found",
     component: () => import("../pages/NotFound.vue")
