@@ -11,7 +11,7 @@ export interface Usage {
   requests: { date: string; value: number }[];
 }
 
-// 门户底部的用量快照，真实数据接上之前先按这个形状展示
+// 首页底部的用量快照，真实数据接上之前先按这个形状展示
 export const usage: Usage = {
   updatedAt: "12.07 06:00",
   meters: [

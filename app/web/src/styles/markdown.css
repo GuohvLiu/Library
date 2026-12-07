@@ -1,0 +1,325 @@
+/* 正文是 v-html 塞进来的，组件里的 scoped 样式够不到，所以这些规则必须放在全局 */
+
+.md-body {
+  color: var(--lib-color-text);
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+
+.md-body > :first-child {
+  margin-top: 0;
+}
+
+.md-body p {
+  margin: 0 0 18px;
+}
+
+.md-body h2 {
+  margin: 46px 0 14px;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.md-body h3 {
+  margin: 34px 0 10px;
+  font-size: 17px;
+  font-weight: 620;
+  line-height: 1.45;
+}
+
+.md-body h4 {
+  margin: 26px 0 8px;
+  font-size: 15.5px;
+  font-weight: 620;
+}
+
+.md-body ul,
+.md-body ol {
+  margin: 0 0 18px;
+  padding-left: 1.3em;
+}
+
+.md-body li {
+  margin-bottom: 7px;
+}
+
+.md-body li::marker {
+  color: var(--lib-color-text-muted);
+}
+
+.md-body strong {
+  font-weight: 650;
+}
+
+.md-body a {
+  color: var(--lib-color-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--lib-color-primary-line);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+
+.md-body a:hover {
+  text-decoration-color: var(--lib-color-primary);
+}
+
+.md-body :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: var(--lib-color-bg-soft);
+  font-family: var(--lib-font-mono);
+  font-size: 0.88em;
+}
+
+.md-body blockquote {
+  margin: 0 0 18px;
+  padding-left: 14px;
+  border-left: 2px solid var(--lib-color-line-strong);
+  color: var(--lib-color-text-secondary);
+}
+
+.md-body hr {
+  margin: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--lib-color-line);
+}
+
+.md-body img {
+  margin: 22px 0;
+  border-radius: var(--lib-radius-sm);
+}
+
+/* 跳到锚点时给吸顶栏让位，标题不贴在栏底下 */
+.md-body :is(h2, h3, h4) {
+  scroll-margin-top: calc(var(--lib-header-height) + 16px);
+}
+
+/* 导语：一句话点题 */
+.md-lead {
+  margin: 0 0 30px;
+  padding-left: 16px;
+  border-left: 2px solid var(--lib-color-primary);
+  color: var(--lib-color-text-secondary);
+  font-size: 16.5px;
+  line-height: 1.8;
+}
+
+.md-lead p:last-child {
+  margin-bottom: 0;
+}
+
+/* 对照：左右两列，窄屏叠起来 */
+.md-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.md-compare__col {
+  padding: 14px 16px;
+  border-radius: var(--lib-radius-sm);
+  background-color: var(--lib-color-bg-soft);
+  color: var(--lib-color-text-secondary);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.md-compare__col p:last-child {
+  margin-bottom: 0;
+}
+
+/* 配额：把一次操作换算成每日上限 */
+.md-quota {
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: var(--lib-radius-sm);
+  color: var(--lib-color-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.md-quota strong {
+  color: var(--lib-color-text);
+  font-family: var(--lib-font-mono);
+  font-weight: 600;
+}
+
+.md-quota p:last-child {
+  margin-bottom: 0;
+}
+
+/* 坑位：会报什么错 */
+.md-pit {
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--lib-color-warn-line);
+  border-radius: var(--lib-radius-sm);
+  background-color: var(--lib-color-warn-soft);
+  color: var(--lib-color-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.md-pit strong {
+  color: var(--lib-color-warn);
+}
+
+.md-pit p:last-child {
+  margin-bottom: 0;
+}
+
+/* 演示：组件挂上来之前先占住位置，底下一行说明 */
+.md-demo {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 132px;
+  margin: 0 0 22px;
+  padding: 16px;
+  border: 1px dashed var(--lib-color-line-strong);
+  border-radius: var(--lib-radius-md);
+  background-color: var(--lib-color-bg-soft);
+}
+
+.md-demo::after {
+  content: attr(data-caption);
+  color: var(--lib-color-text-muted);
+  font-size: 12px;
+}
+
+/* 组件挂上来之后，虚线占位让位，说明文字退成脚下的一行小字 */
+.md-demo.is-mounted {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
+
+.md-demo.is-mounted::after {
+  margin-top: 8px;
+}
+
+/* 代码块：行号交给计数器，复制出去不带号 */
+.md-code {
+  margin: 0 0 22px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: var(--lib-radius-md);
+  background-color: var(--lib-color-panel);
+  overflow: hidden;
+}
+
+.md-code__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lib-color-line);
+  background-color: var(--lib-color-bg-soft);
+  color: var(--lib-color-text-muted);
+  font-family: var(--lib-font-mono);
+  font-size: 11.5px;
+}
+
+.md-code__file {
+  overflow: hidden;
+  color: var(--lib-color-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.md-code__lang {
+  padding: 1px 5px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: 4px;
+  font-size: 10.5px;
+}
+
+.md-code__copy {
+  margin-left: auto;
+  min-width: 44px;
+  color: var(--lib-color-text-muted);
+  font-family: var(--lib-font-sans);
+  font-size: 11.5px;
+  text-align: right;
+  transition: color 0.15s;
+}
+
+.md-code__copy:hover {
+  color: var(--lib-color-primary);
+}
+
+.md-code__copy.is-done {
+  color: var(--lib-color-primary);
+}
+
+.md-code__body {
+  margin: 0;
+  overflow-x: auto;
+  background-color: transparent;
+  /* 每行已经是一个块，pre 若保留源码里的换行符，行与行之间会多出一整行 */
+  white-space: normal;
+}
+
+.md-code__body code {
+  display: block;
+  padding: 12px 0;
+  counter-reset: md-line;
+  color: var(--lib-color-text-secondary);
+  font-family: var(--lib-font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.md-code__line {
+  position: relative;
+  display: block;
+  padding-right: 18px;
+  padding-left: 48px;
+  white-space: pre;
+  counter-increment: md-line;
+}
+
+.md-code__line::before {
+  content: counter(md-line);
+  position: absolute;
+  left: 0;
+  width: 32px;
+  color: var(--lib-color-text-muted);
+  text-align: right;
+  opacity: 0.45;
+  user-select: none;
+}
+
+/* 高亮行：左侧一道蓝色标记，底色压得很淡 */
+.md-code__line.is-marked {
+  background-color: var(--lib-color-primary-soft);
+  box-shadow: inset 2px 0 0 var(--lib-color-primary);
+}
+
+@media (max-width: 767px) {
+  .md-body {
+    font-size: 15px;
+  }
+
+  .md-body h2 {
+    margin-top: 36px;
+    font-size: 19px;
+  }
+
+  .md-compare {
+    grid-template-columns: 1fr;
+  }
+
+  .md-code__body code {
+    font-size: 12px;
+  }
+
+  .md-code__line {
+    padding-left: 40px;
+  }
+}

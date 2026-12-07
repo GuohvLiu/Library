@@ -206,7 +206,7 @@ onMounted(() => {
   });
   resizeObserver.observe(element);
 
-  // 滚出门户首屏就停掉，别让一块看不见的画布一直跑帧
+  // 滚出首页的首屏就停掉，别让一块看不见的画布一直跑帧
   screenObserver = new IntersectionObserver((entries) => {
     if (entries[0]?.isIntersecting) {
       start();

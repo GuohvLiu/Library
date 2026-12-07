@@ -60,7 +60,7 @@ onMounted(async () => {
 
   <section id="projects" class="section">
     <div class="section__head">
-      <h2 class="section__title">经验积累</h2>
+      <h2 class="section__title">我的书架</h2>
       <span class="section__meta">{{ index?.projects.length ?? 0 }} 个连载中</span>
     </div>
     <p v-if="error" class="section__error">{{ error }}</p>

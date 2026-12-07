@@ -3,7 +3,9 @@
     <header class="book__head">
       <h1 class="book__title">{{ book ? book.name : "载入中" }}</h1>
       <p v-if="book" class="book__desc">{{ book.summary }}</p>
-      <p v-if="book" class="book__meta">{{ book.chapters }} 章 · {{ book.status === "writing" ? "连载中" : "已完稿" }}</p>
+      <p v-if="book" class="book__meta">
+        {{ book.chapters }} 章 · {{ book.status === "writing" ? "连载中" : "已完稿" }}
+      </p>
     </header>
 
     <p v-if="error" class="book__error">{{ error }}</p>
@@ -13,10 +15,7 @@
         <h2 class="volume__title">{{ volume.title }}</h2>
         <ul class="volume__list">
           <li v-for="chapter in volume.chapters" :key="chapter.order">
-            <RouterLink
-              class="volume__link"
-              :to="`/${book.id}/${volume.order}/${chapter.order}`"
-            >
+            <RouterLink class="volume__link" :to="`/${book.id}/${volume.order}/${chapter.order}`">
               <span class="volume__order">{{ chapter.order }}</span>
               <span class="volume__name">{{ chapter.title }}</span>
               <span class="volume__level">{{ chapter.level }}</span>
@@ -26,7 +25,7 @@
       </section>
     </nav>
 
-    <RouterLink class="book__back" to="/">回门户</RouterLink>
+    <RouterLink class="book__back" to="/">回到首页</RouterLink>
   </section>
 </template>
 

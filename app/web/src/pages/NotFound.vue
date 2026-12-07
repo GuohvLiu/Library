@@ -2,8 +2,8 @@
   <div class="not-found">
     <p class="not-found__code">404</p>
     <h1 class="not-found__title">这页不在书架上</h1>
-    <p class="not-found__desc">链接可能被挪过位置。回门户重新找一遍。</p>
-    <RouterLink class="not-found__action" to="/">回门户</RouterLink>
+    <p class="not-found__desc">链接可能被挪过位置。回到首页重新找一遍。</p>
+    <RouterLink class="not-found__action" to="/">回到首页</RouterLink>
   </div>
 </template>
 

@@ -59,6 +59,20 @@ async function renderChapter(file) {
   };
 }
 
+// 索引里只留纯文本，标签、样式、代码高亮标记都不进搜索库
+function toPlainText(html) {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 async function buildBook(projectId, bookDir, manifest) {
   const volumeNames = (await readdir(bookDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
@@ -66,6 +80,7 @@ async function buildBook(projectId, bookDir, manifest) {
     .sort();
 
   const volumes = [];
+  const docs = [];
 
   for (const volumeName of volumeNames) {
     const volumePath = path.join(bookDir, volumeName);
@@ -93,6 +108,15 @@ async function buildBook(projectId, bookDir, manifest) {
         summary: payload.summary,
         updated: payload.updated
       });
+
+      docs.push({
+        id: `${projectId}/${volume.order}/${chapter.order}`,
+        title: payload.title,
+        level: payload.level,
+        summary: payload.summary,
+        volume: volume.title,
+        text: toPlainText(payload.html)
+      });
     }
 
     if (chapters.length === 0) continue;
@@ -110,6 +134,13 @@ async function buildBook(projectId, bookDir, manifest) {
   const book = { ...manifest, chapters: total, updatedAt: newest, volumes };
 
   await writeJson(path.join(outputDir, projectId, "book.json"), book);
+
+  // 一本文档一个分片，搜的时候按需取，不用一次把所有书都拖下来
+  await writeJson(path.join(outputDir, "search", `${projectId}.json`), {
+    id: projectId,
+    name: manifest.name,
+    docs
+  });
 
   const items = volumes.flatMap((volume) =>
     volume.chapters.map((chapter) => ({
@@ -161,6 +192,11 @@ async function main() {
     containers: CONTAINERS,
     projects,
     updates
+  });
+
+  await writeJson(path.join(outputDir, "search", "index.json"), {
+    generatedAt: toDateText(new Date()),
+    books: projects.map((item) => ({ id: item.id, name: item.name, chapters: item.chapters }))
   });
 
   const chapterCount = projects.reduce((sum, project) => sum + project.chapters, 0);

@@ -16,7 +16,7 @@ const isDark = computed(() => mode.value === "dark");
     </RouterLink>
 
     <nav class="header__nav">
-      <RouterLink class="header__link" to="/">经验积累</RouterLink>
+      <RouterLink class="header__link" to="/">我的书架</RouterLink>
     </nav>
 
     <span class="header__gap" />
