@@ -18,6 +18,9 @@
   --lib-color-primary-line: #c9d2f7;
   --lib-color-primary-contrast: #ffffff;
 
+  --lib-sky-star: rgba(59, 91, 219, 1);
+  --lib-sky-line: rgba(59, 91, 219, 0.26);
+
   --lib-font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --lib-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
@@ -54,6 +57,9 @@
   --lib-color-primary-soft: #1a2036;
   --lib-color-primary-line: #2f3a5c;
   --lib-color-primary-contrast: #0d1015;
+
+  --lib-sky-star: rgba(206, 219, 255, 1);
+  --lib-sky-line: rgba(142, 166, 255, 0.24);
 
   --lib-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
 }

@@ -10,7 +10,7 @@ import BrandMark from "./BrandMark.vue";
           <span class="footer__mark"><BrandMark /></span>
           <span class="footer__word">library</span>
         </div>
-        <p class="footer__desc">项目放在同一个域名下，靠目录分开。没有账号，也没有付费墙。</p>
+        <p class="footer__desc">每个单元放在同一个域名下，靠目录分开，没有付费墙。</p>
       </div>
       <p class="footer__copy">内容以 CC BY-NC-SA 4.0 发布 · 托管于 Cloudflare</p>
     </div>

@@ -1,14 +1,23 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import BrandMark from "./BrandMark.vue";
-import type { Project } from "../data/site";
+import type { ProjectCardData } from "../types/content";
 
-const { project } = defineProps<{ project: Project }>();
+const props = defineProps<{ project: ProjectCardData }>();
 
-const statusText: Record<Project["status"], string> = {
+const statusText: Record<string, string> = {
   writing: "连载中",
   done: "已完结",
   planned: "待定"
 };
+
+const statusLabel = computed(() => statusText[props.project.status] ?? "连载中");
+
+// 卡片脚注只放月日，年份占地方又没有信息量
+const updatedText = computed(() => {
+  const [year, month, day] = props.project.updatedAt.split("-");
+  return year && month && day ? `${month}.${day} 更新` : "待更新";
+});
 </script>
 
 <template>
@@ -17,7 +26,7 @@ const statusText: Record<Project["status"], string> = {
       <span class="card__icon"><BrandMark /></span>
       <span class="card__name">{{ project.name }}</span>
       <span class="card__status" :data-status="project.status">
-        {{ statusText[project.status] }}
+        {{ statusLabel }}
       </span>
     </div>
 
@@ -30,7 +39,7 @@ const statusText: Record<Project["status"], string> = {
     <div class="card__foot">
       <span>{{ project.chapters }} 章</span>
       <span>·</span>
-      <span>{{ project.updatedAt }}更新</span>
+      <span>{{ updatedText }}</span>
       <span class="card__arrow">
         <svg
           viewBox="0 0 24 24"

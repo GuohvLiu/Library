@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>library · 一个人的技术书架</title>
-<meta name="description" content="全部开源、免登录、跑在 Cloudflare 上的技术项目。文字、代码、演示都来自同一份源码。">
+<meta name="description" content="全部开源、免登录、跑在 Cloudflare 上的技术经验。文字、代码、演示都来自同一份源码。">
 <style>
 :root{
   --bg:#ffffff;
@@ -307,7 +307,7 @@ footer{border-top:1px solid var(--line);background:var(--bg-soft)}
     <span class="w">library</span>
   </a>
   <nav class="nav">
-    <a href="#" class="on">项目</a>
+    <a href="#" class="on">单元</a>
     <a href="#">笔记</a>
     <a href="#">关于</a>
   </nav>
@@ -330,23 +330,23 @@ footer{border-top:1px solid var(--line);background:var(--bg-soft)}
 <section class="hero">
   <span class="eyebrow"><i></i>开源 · 免登录 · 全站可读</span>
   <h1>把经验一本本摆在书架</h1>
-  <p>每个项目都是一本可以照着做完的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。三样东西来自同一份源码。</p>
+  <p>每个经验的积累都是一本可以照着做完的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。三样东西来自同一份源码。</p>
   <button class="big-search" id="openSearch2">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
-    <span>搜章节、搜项目、搜关键词</span>
+    <span>搜章节、搜单元、搜关键词</span>
     <span class="kbd">⌘K</span>
   </button>
   <div class="stats">
-    <div class="stat"><b>1</b><span>个项目</span></div>
+    <div class="stat"><b>1</b><span>个单元</span></div>
     <div class="stat"><b>44</b><span>个章节</span></div>
     <div class="stat"><b>12.07</b><span>最近更新</span></div>
   </div>
 </section>
 
-<!-- ===== 项目 ===== -->
+<!-- ===== 单元 ===== -->
 <div class="wrap">
   <div class="sec-head">
-    <h2>项目</h2>
+    <h2>单元</h2>
     <span class="cnt">1 个连载中 · 3 个位置空着</span>
   </div>
 
@@ -375,17 +375,17 @@ footer{border-top:1px solid var(--line);background:var(--bg-soft)}
     <div class="card ghost" data-kind="todo">
       <svg><use href="#shelf"/></svg>
       <span class="t">待定</span>
-      <span class="s">下一个项目的位置</span>
+      <span class="s">下一个单元的位置</span>
     </div>
     <div class="card ghost" data-kind="todo">
       <svg><use href="#shelf"/></svg>
       <span class="t">待定</span>
-      <span class="s">下一个项目的位置</span>
+      <span class="s">下一个单元的位置</span>
     </div>
     <div class="card ghost" data-kind="todo">
       <svg><use href="#shelf"/></svg>
       <span class="t">待定</span>
-      <span class="s">下一个项目的位置</span>
+      <span class="s">下一个单元的位置</span>
     </div>
   </div>
 
@@ -486,11 +486,11 @@ footer{border-top:1px solid var(--line);background:var(--bg-soft)}
         <svg width="18" height="18" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg>
         <span class="w" style="font-size:14.5px;font-weight:620">library</span>
       </div>
-      <p>项目放在同一个域名下，靠目录分开。没有账号、没有付费墙，读到的东西都能自己跑一遍。</p>
+      <p>经验积累的文章放在同一个域名下，靠目录分开。没有账号、没有付费墙，读到的东西都能自己跑一遍。</p>
     </div>
     <div class="col" style="max-width:240px">
       <div class="lk" style="flex-direction:column;gap:8px">
-        <a href="#">项目</a>
+        <a href="#">单元</a>
         <a href="#">笔记</a>
         <a href="#">关于</a>
       </div>
@@ -551,7 +551,7 @@ chips.forEach(function(c){
 
 /* ===== 搜索索引（构建期由 manifest 与章节头聚合，这里写死一份示意） ===== */
 var INDEX = [
-  {k:'项目', t:'CloudShelf', h:'44 章 · 连载中'},
+  {k:'单元', t:'CloudShelf', h:'44 章 · 连载中'},
   {k:'章节', t:'0.1 本书何用', h:'开卷之前'},
   {k:'章节', t:'0.3 额度边界', h:'开卷之前'},
   {k:'章节', t:'1.2 二级域名', h:'域名挂载'},

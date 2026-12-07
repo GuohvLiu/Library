@@ -1,43 +1,71 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
+import { loadIndex } from "../api/content";
+import KnowledgeSky from "../components/KnowledgeSky.vue";
 import MeterStat from "../components/MeterStat.vue";
 import ProjectCard from "../components/ProjectCard.vue";
 import SparkLine from "../components/SparkLine.vue";
-import { projects, updates, usage } from "../data/site";
+import { usage } from "../data/usage";
+import type { SiteIndex } from "../types/content";
 
-const stats = [
-  { value: "1", label: "个项目" },
-  { value: "44", label: "章规划" },
+const index = ref<SiteIndex | null>(null);
+const error = ref("");
+
+const chapterTotal = computed(() => (index.value?.projects ?? []).reduce((sum, item) => sum + item.chapters, 0));
+
+const stats = computed(() => [
+  { value: String(index.value?.projects.length ?? 0), label: "个经验" },
+  { value: String(chapterTotal.value), label: "章成稿" },
   { value: "12.07", label: "建站" }
-];
+]);
 
 const peak = computed(() => Math.max(...usage.requests.map((item) => item.value)));
 const peakPercent = computed(() => ((peak.value / 100000) * 100).toFixed(1));
+
+const dateText = (date: string) => {
+  const [, month, day] = date.split("-");
+  return month && day ? `${month}.${day}` : date;
+};
+
+onMounted(async () => {
+  try {
+    index.value = await loadIndex();
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : "内容读取失败";
+  }
+});
 </script>
 
 <template>
   <section class="hero">
-    <span class="hero__eyebrow">开源 · 免登录 · 全站可读</span>
-    <h1 class="hero__title">把经验一本一本摆上书架</h1>
-    <p class="hero__desc">
-      每个项目都可以书写出一本厚重的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。
-    </p>
-    <div class="hero__stats">
-      <div v-for="item in stats" :key="item.label" class="stat">
-        <span class="stat__value">{{ item.value }}</span>
-        <span class="stat__label">{{ item.label }}</span>
+    <div class="hero__sky">
+      <KnowledgeSky :points="chapterTotal" :from="0.54" :to="0.92" />
+    </div>
+
+    <div class="hero__main">
+      <span class="hero__eyebrow">开源 · 免登录 · 全站可读</span>
+      <h1 class="hero__title">把经验一本一本摆上书架</h1>
+      <p class="hero__desc">
+        每个经验的积累都可以书写出一本厚重的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。
+      </p>
+      <div class="hero__stats">
+        <div v-for="item in stats" :key="item.label" class="stat">
+          <span class="stat__value">{{ item.value }}</span>
+          <span class="stat__label">{{ item.label }}</span>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="projects" class="section">
     <div class="section__head">
-      <h2 class="section__title">项目</h2>
-      <span class="section__meta">1 个连载中</span>
+      <h2 class="section__title">经验积累</h2>
+      <span class="section__meta">{{ index?.projects.length ?? 0 }} 个连载中</span>
     </div>
-    <div class="grid">
-      <ProjectCard v-for="item in projects" :key="item.id" :project="item" />
+    <p v-if="error" class="section__error">{{ error }}</p>
+    <div v-else class="grid">
+      <ProjectCard v-for="item in index?.projects ?? []" :key="item.id" :project="item" />
     </div>
   </section>
 
@@ -46,8 +74,8 @@ const peakPercent = computed(() => ((peak.value / 100000) * 100).toFixed(1));
       <h2 class="section__title">最近更新</h2>
     </div>
     <div class="rows">
-      <RouterLink v-for="item in updates" :key="item.title" class="row" to="/cloud-shelf">
-        <span class="row__date">{{ item.date }}</span>
+      <RouterLink v-for="item in index?.updates ?? []" :key="item.href" class="row" :to="item.href">
+        <span class="row__date">{{ dateText(item.date) }}</span>
         <span class="row__title">{{ item.title }}</span>
         <span class="row__project">{{ item.project }}</span>
       </RouterLink>
@@ -67,19 +95,31 @@ const peakPercent = computed(() => ((peak.value / 100000) * 100).toFixed(1));
         <span class="chart__title">近七日请求</span>
         <span class="chart__note">峰值 {{ peak.toLocaleString() }} · 占日上限 {{ peakPercent }}%</span>
       </div>
-      <SparkLine
-        :points="usage.requests.map((item) => item.value)"
-        :labels="usage.requests.map((item) => item.date)"
-      />
+      <SparkLine :points="usage.requests.map((item) => item.value)" :labels="usage.requests.map((item) => item.date)" />
     </div>
   </section>
 </template>
 
 <style scoped lang="less">
 .hero {
+  position: relative;
   max-width: var(--lib-content-width);
   margin: 0 auto;
   padding: 72px 28px 44px;
+}
+
+// 星图铺满首屏，靠遮罩往文字那边淡出，边界不出现硬边
+.hero__sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(115% 95% at 74% 46%, #000 34%, transparent 82%);
+  -webkit-mask-image: radial-gradient(115% 95% at 74% 46%, #000 34%, transparent 82%);
+}
+
+.hero__main {
+  position: relative;
+  z-index: 1;
 }
 
 .hero__eyebrow {
@@ -160,6 +200,11 @@ const peakPercent = computed(() => ((peak.value / 100000) * 100).toFixed(1));
 .section__meta {
   color: var(--lib-color-text-muted);
   font-size: 12px;
+}
+
+.section__error {
+  color: var(--lib-color-text-secondary);
+  font-size: 13.5px;
 }
 
 .grid {
@@ -255,6 +300,12 @@ const peakPercent = computed(() => ((peak.value / 100000) * 100).toFixed(1));
 @media (max-width: 767px) {
   .hero {
     padding: 44px 16px 32px;
+  }
+
+  .hero__sky {
+    mask-image: radial-gradient(130% 80% at 66% 32%, #000 26%, transparent 76%);
+    -webkit-mask-image: radial-gradient(130% 80% at 66% 32%, #000 26%, transparent 76%);
+    opacity: 0.75;
   }
 
   .hero__title {

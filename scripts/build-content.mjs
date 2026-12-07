@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import MarkdownIt from "markdown-it";
+import containers, { CONTAINERS } from "./md-containers.mjs";
+import codeBlocks from "./md-code.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const contentDir = path.join(repoRoot, "content");
@@ -10,6 +12,8 @@ const outputDir = path.join(repoRoot, "app", "web", "public", "content");
 
 // html: false 让原始 HTML 直接当文本输出，页面结构只能由约定的容器产生
 const md = new MarkdownIt({ html: false, linkify: true });
+md.use(containers);
+md.use(codeBlocks);
 
 const SEGMENT = /^(\d{2})-(.+)$/;
 
@@ -97,11 +101,26 @@ async function buildBook(projectId, bookDir, manifest) {
   }
 
   const total = volumes.reduce((sum, volume) => sum + volume.chapters.length, 0);
-  const book = { ...manifest, chapters: total, volumes };
+  const newest = volumes
+    .flatMap((volume) => volume.chapters.map((chapter) => chapter.updated))
+    .filter(Boolean)
+    .sort()
+    .at(-1) ?? "";
+
+  const book = { ...manifest, chapters: total, updatedAt: newest, volumes };
 
   await writeJson(path.join(outputDir, projectId, "book.json"), book);
 
-  return { ...manifest, chapters: total };
+  const items = volumes.flatMap((volume) =>
+    volume.chapters.map((chapter) => ({
+      date: chapter.updated,
+      title: chapter.title,
+      project: manifest.name,
+      href: `/${projectId}/${volume.order}/${chapter.order}`
+    }))
+  );
+
+  return { card: { ...manifest, chapters: total, updatedAt: newest }, items };
 }
 
 async function main() {
@@ -110,22 +129,43 @@ async function main() {
     .map((entry) => entry.name)
     .sort();
 
-  const projects = [];
+  const built = [];
 
   for (const projectId of projectIds) {
     const bookDir = path.join(contentDir, projectId);
     const manifest = JSON.parse(await readFile(path.join(bookDir, "manifest.json"), "utf8"));
-    projects.push(await buildBook(projectId, bookDir, manifest));
+    built.push(await buildBook(projectId, bookDir, manifest));
   }
+
+  // 卡片顺序由 manifest 的 order 决定，数字小的在前；没写的排在最后
+  const projects = built
+    .map((item) => item.card)
+    .sort((left, right) => (left.order ?? 99) - (right.order ?? 99));
+
+  // 最近更新按书轮流取，每本最多两条，免得一本书的新章节把整列占满
+  const latest = new Map();
+  for (const item of built.flatMap((entry) => entry.items)) {
+    if (!item.date) continue;
+    const picked = latest.get(item.project) ?? [];
+    if (picked.length < 2) picked.push(item);
+    latest.set(item.project, picked);
+  }
+
+  const updates = [...latest.values()]
+    .flat()
+    .sort((left, right) => right.date.localeCompare(left.date))
+    .slice(0, 5);
 
   await writeJson(path.join(outputDir, "index.json"), {
     updatedAt: toDateText(new Date()),
-    projects
+    containers: CONTAINERS,
+    projects,
+    updates
   });
 
   const chapterCount = projects.reduce((sum, project) => sum + project.chapters, 0);
 
-  console.log(`内容构建完成：${projects.length} 个项目，${chapterCount} 章`);
+  console.log(`内容构建完成：${projects.length} 个单元，${chapterCount} 章`);
 }
 
 await main();
