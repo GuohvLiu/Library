@@ -3,10 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { loadIndex } from "../api/content";
 import KnowledgeSky from "../components/KnowledgeSky.vue";
-import MeterStat from "../components/MeterStat.vue";
 import ProjectCard from "../components/ProjectCard.vue";
-import SparkLine from "../components/SparkLine.vue";
-import { usage } from "../data/usage";
 import { useSearch } from "../composables/useSearch";
 import { setPageMeta } from "../utils/meta";
 import type { SiteIndex } from "../types/content";
@@ -24,16 +21,13 @@ const stats = computed(() => [
   { value: "12.07", label: "建站" }
 ]);
 
-const peak = computed(() => Math.max(...usage.requests.map((item) => item.value)));
-const peakPercent = computed(() => ((peak.value / 100000) * 100).toFixed(1));
-
 const dateText = (date: string) => {
   const [, month, day] = date.split("-");
   return month && day ? `${month}.${day}` : date;
 };
 
 onMounted(async () => {
-  setPageMeta("library · 开源技术书架", "一个域名下的开源技术书架：每个经验的积累都是文档、可跑示例和线上演示。");
+  setPageMeta("library · Guohv 的图书馆", "Guohv 的图书馆：每个经验的积累都是文档、可跑示例和线上演示。");
 
   try {
     index.value = await loadIndex();
@@ -93,23 +87,6 @@ onMounted(async () => {
         <span class="row__title">{{ item.title }}</span>
         <span class="row__project">{{ item.project }}</span>
       </RouterLink>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section__head">
-      <h2 class="section__title">本站用量</h2>
-      <span class="section__meta">每 6 小时取一次快照 · 当前为示意数据</span>
-    </div>
-    <div class="meters">
-      <MeterStat v-for="item in usage.meters" :key="item.label" v-bind="item" />
-    </div>
-    <div class="chart">
-      <div class="chart__head">
-        <span class="chart__title">近七日请求</span>
-        <span class="chart__note">峰值 {{ peak.toLocaleString() }} · 占日上限 {{ peakPercent }}%</span>
-      </div>
-      <SparkLine :points="usage.requests.map((item) => item.value)" :labels="usage.requests.map((item) => item.date)" />
     </div>
   </section>
 </template>
@@ -315,43 +292,8 @@ onMounted(async () => {
   font-size: 11px;
 }
 
-.meters {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-.chart {
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px solid var(--lib-color-line);
-  border-radius: var(--lib-radius-md);
-  background-color: var(--lib-color-panel);
-}
-
-.chart__head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.chart__title {
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.chart__note {
-  margin-left: auto;
-  color: var(--lib-color-text-muted);
-  font-size: 11px;
-}
-
 @media (max-width: 1023px) {
   .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .meters {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -385,10 +327,6 @@ onMounted(async () => {
 
   .section {
     padding: 0 16px 40px;
-  }
-
-  .chart {
-    padding: 12px;
   }
 
   .grid {

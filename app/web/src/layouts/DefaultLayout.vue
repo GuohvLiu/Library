@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppFooter from "../components/AppFooter.vue";
 import AppHeader from "../components/AppHeader.vue";
+import OfflineNotice from "../components/OfflineNotice.vue";
 import SearchPalette from "../components/SearchPalette.vue";
 </script>
 
@@ -12,6 +13,7 @@ import SearchPalette from "../components/SearchPalette.vue";
     </main>
     <AppFooter />
     <SearchPalette />
+    <OfflineNotice />
   </div>
 </template>
 

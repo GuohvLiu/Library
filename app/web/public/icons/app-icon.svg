@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="library 应用图标">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a68e0"/>
+      <stop offset="1" stop-color="#334fc9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="#ffffff" transform="translate(96 88) scale(13.3333)">
+    <rect x="6.2" y="8.8" width="3.2" height="8.2" rx="0.7"/>
+    <rect x="10.4" y="7.4" width="3.2" height="9.6" rx="0.7"/>
+    <rect x="14.6" y="9.6" width="3.2" height="7.4" rx="0.7"/>
+    <rect x="4.6" y="16.9" width="14.8" height="2" rx="1"/>
+  </g>
+</svg>

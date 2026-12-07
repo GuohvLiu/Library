@@ -10,6 +10,7 @@
     "dev": "npm run build:content && npm run dev -w @library/web",
     "build:content": "node scripts/build-content.mjs",
     "build": "npm run build:content && npm run build -w @library/web",
+    "preview": "npm run preview -w @library/web",
     "typecheck": "npm run typecheck -w @library/web",
     "cf:dev": "npm run build && npm run dev -w @library/api-worker",
     "deploy": "npm run build && npm run deploy -w @library/api-worker"
