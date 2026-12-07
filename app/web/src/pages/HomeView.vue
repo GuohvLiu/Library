@@ -8,6 +8,7 @@ import ProjectCard from "../components/ProjectCard.vue";
 import SparkLine from "../components/SparkLine.vue";
 import { usage } from "../data/usage";
 import { useSearch } from "../composables/useSearch";
+import { setPageMeta } from "../utils/meta";
 import type { SiteIndex } from "../types/content";
 
 const { openSearch } = useSearch();
@@ -32,6 +33,8 @@ const dateText = (date: string) => {
 };
 
 onMounted(async () => {
+  setPageMeta("library · 开源技术书架", "一个域名下的开源技术书架：每个经验的积累都是文档、可跑示例和线上演示。");
+
   try {
     index.value = await loadIndex();
   } catch (cause) {
@@ -48,7 +51,7 @@ onMounted(async () => {
 
     <div class="hero__main">
       <span class="hero__eyebrow">开源 · 免登录 · 全站可读</span>
-      <h1 class="hero__title">把札记整理成一本一本有用的书</h1>
+      <h1 class="hero__title">Guohv 的图书馆</h1>
       <p class="hero__desc">
         每个经验的积累都可以书写出一本厚重的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。
       </p>
@@ -71,7 +74,7 @@ onMounted(async () => {
 
   <section id="projects" class="section">
     <div class="section__head">
-      <h2 class="section__title">我的书架</h2>
+      <h2 class="section__title">开放图书馆</h2>
       <span class="section__meta">{{ index?.projects.length ?? 0 }} 个连载中</span>
     </div>
     <p v-if="error" class="section__error">{{ error }}</p>
@@ -374,8 +377,18 @@ onMounted(async () => {
     margin-top: 28px;
   }
 
+  // 手机上搜索条铺满，别缩在左边
+  .hero__search {
+    width: 100%;
+    margin-top: 20px;
+  }
+
   .section {
     padding: 0 16px 40px;
+  }
+
+  .chart {
+    padding: 12px;
   }
 
   .grid {

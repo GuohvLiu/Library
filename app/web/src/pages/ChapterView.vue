@@ -1,45 +1,27 @@
 <template>
   <article class="chapter">
-    <p v-if="error" class="chapter__error">{{ error }}</p>
+    <div v-if="error" class="chapter__error">
+      <p class="chapter__error-text">{{ error }}</p>
+      <div class="chapter__error-actions">
+        <button class="chapter__error-btn" type="button" @click="openSearch()">搜一下</button>
+        <RouterLink class="chapter__error-btn chapter__error-btn--ghost" to="/">回到首页</RouterLink>
+      </div>
+    </div>
 
     <div v-else-if="article" class="chapter__layout">
-      <nav class="chapter__nav" aria-label="本书目录">
-        <div v-for="volume in book?.volumes ?? []" :key="volume.order" class="nav__volume">
-          <button
-            type="button"
-            class="nav__volume-title"
-            :data-open="isOpen(volume.order)"
-            @click="toggleVolume(volume.order)"
-          >
-            <span>{{ volume.title }}</span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
-
-          <ul v-show="isOpen(volume.order)" class="nav__list">
-            <li v-for="item in volume.chapters" :key="item.order">
-              <RouterLink
-                class="nav__link"
-                :data-active="volume.order === currentVolume && item.order === currentChapter"
-                :to="`/${project}/${volume.order}/${item.order}`"
-              >
-                <span class="nav__order">{{ item.order }}</span>
-                <span>{{ item.title }}</span>
-              </RouterLink>
-            </li>
-          </ul>
-        </div>
-      </nav>
+      <div class="chapter__nav">
+        <ChapterNav :book="book" :project="project" :volume="currentVolume" :chapter="currentChapter" />
+      </div>
 
       <div class="chapter__main">
+        <div class="chapter__tools">
+          <button class="chapter__drawer-btn" type="button" @click="drawer = true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+            <span>目录</span>
+          </button>
+        </div>
         <nav class="chapter__crumb" aria-label="位置">
           <RouterLink class="chapter__crumb-link" to="/">回到首页</RouterLink>
           <span class="chapter__crumb-sep">/</span>
@@ -76,11 +58,27 @@
         <p class="aside__title">本页目录</p>
         <ul class="aside__list">
           <li v-for="item in toc" :key="item.id">
-            <a class="aside__link" :href="`#${item.id}`">{{ item.text }}</a>
+            <a class="aside__link" :data-active="item.id === activeToc" :href="`#${item.id}`">{{ item.text }}</a>
           </li>
         </ul>
       </aside>
     </div>
+
+    <Teleport to="body">
+      <Transition name="drawer">
+        <div v-if="drawer" class="drawer" @click.self="drawer = false">
+          <aside class="drawer__panel" aria-label="本书目录">
+            <header class="drawer__head">
+              <span class="drawer__name">{{ book?.name }}</span>
+              <button class="drawer__close" type="button" aria-label="关闭目录" @click="drawer = false">×</button>
+            </header>
+            <div class="drawer__body">
+              <ChapterNav :book="book" :project="project" :volume="currentVolume" :chapter="currentChapter" />
+            </div>
+          </aside>
+        </div>
+      </Transition>
+    </Teleport>
   </article>
 </template>
 
@@ -88,18 +86,26 @@
 import { computed, createApp, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { App } from "vue";
 import { RouterLink } from "vue-router";
-import { loadBook, loadChapter } from "../api/content";
+import { loadBook, loadChapter, hasProject } from "../api/content";
+import ChapterNav from "../components/ChapterNav.vue";
 import { demos } from "../components/demos";
+import { lockScroll, unlockScroll } from "../composables/useScrollLock";
+import { useSearch } from "../composables/useSearch";
+import { setPageMeta } from "../utils/meta";
 import type { Book, Chapter } from "../types/content";
 
 const props = defineProps<{ project: string; volume: string; chapter: string }>();
+
+const { openSearch } = useSearch();
 
 const article = ref<Chapter | null>(null);
 const book = ref<Book | null>(null);
 const error = ref("");
 const bodyRef = ref<HTMLElement | null>(null);
 const toc = ref<{ id: string; text: string }[]>([]);
-const open = ref<number[]>([]);
+const drawer = ref(false);
+const activeToc = ref("");
+let scrollFrame = 0;
 
 const currentVolume = computed(() => Number(props.volume));
 const currentChapter = computed(() => Number(props.chapter));
@@ -133,12 +139,14 @@ const nextChapter = computed(() => {
   return position.value >= 0 && position.value < list.length - 1 ? list[position.value + 1] : null;
 });
 
-function isOpen(order: number) {
-  return open.value.includes(order);
-}
+// 抽屉只在窄屏出现，开着的时候锁滚动，Esc 直接关
+watch(drawer, (value) => {
+  if (value) lockScroll();
+  else unlockScroll();
+});
 
-function toggleVolume(order: number) {
-  open.value = isOpen(order) ? open.value.filter((item) => item !== order) : [...open.value, order];
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape" && drawer.value) drawer.value = false;
 }
 
 // 正文是 v-html 塞进来的，锚点只能在挂载之后去 DOM 里找
@@ -210,6 +218,35 @@ function selectCode(lines: NodeListOf<Element>) {
   selection?.addRange(range);
 }
 
+// 右栏目录跟着阅读位置走：取最后一个越过顶栏的小节，没越过就整栏都不选中
+function pickActive() {
+  scrollFrame = 0;
+
+  const scope = bodyRef.value;
+  if (!scope) return;
+
+  const headings = [...scope.querySelectorAll("h2")];
+  if (!headings.length) {
+    activeToc.value = "";
+    return;
+  }
+
+  let current = headings[0].getBoundingClientRect().top > 96 ? "" : headings[0].id;
+
+  for (const heading of headings) {
+    if (heading.getBoundingClientRect().top > 96) break;
+    current = heading.id;
+  }
+
+  activeToc.value = current;
+}
+
+// 滚动事件一秒能来上百次，只留最后一帧去量位置
+function onScroll() {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(pickActive);
+}
+
 // 演示位是构建产物留的空节点，按 data-demo-id 找组件挂进去
 const demoApps: App[] = [];
 
@@ -237,12 +274,21 @@ function unmountDemos() {
 
 async function load() {
   unmountDemos();
+  drawer.value = false;
 
   error.value = "";
   article.value = null;
   toc.value = [];
+  setPageMeta("载入中 · library");
 
   try {
+    // 路径里的书先对上书单，再决定去取哪一章
+    if (!(await hasProject(props.project))) {
+      error.value = `书架上没有「${props.project}」这一本`;
+      setPageMeta("页面不存在 · library");
+      return;
+    }
+
     const [chapter, loaded] = await Promise.all([
       loadChapter(props.project, props.volume, props.chapter),
       loadBook(props.project)
@@ -251,20 +297,36 @@ async function load() {
     article.value = chapter;
     book.value = loaded;
 
-    // 进来只展开当前卷，其余收起；用户手动展开的不受影响
-    open.value = [Number(props.volume)];
+    setPageMeta(`${chapter.title} · ${loaded.name}`, chapter.summary);
 
     await nextTick();
     collectToc();
     mountDemos();
+    pickActive();
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : "这一章还没写";
+    const message = cause instanceof Error ? cause.message : "";
+
+    // 文件真的缺了和构建没跑过在 HTTP 上分不出来，统一按"这章还没写"讲更准确
+    error.value = message.includes("返回的是首页") ? "这一章还没写，或者这一卷还没有内容" : message || "这一章还没写";
+    setPageMeta("页面不存在 · library");
   }
 }
 
-onMounted(load);
+onMounted(() => {
+  load();
+  window.addEventListener("keydown", onKeydown);
+  window.addEventListener("scroll", onScroll, { passive: true });
+});
+
 watch(() => [props.project, props.volume, props.chapter], load);
-onBeforeUnmount(unmountDemos);
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("scroll", onScroll);
+  if (scrollFrame) cancelAnimationFrame(scrollFrame);
+  unmountDemos();
+  unlockScroll();
+});
 </script>
 
 <style scoped lang="less">
@@ -293,70 +355,35 @@ onBeforeUnmount(unmountDemos);
   min-width: 0;
 }
 
-.nav__volume + .nav__volume {
-  margin-top: 4px;
+// 窄屏专用：顶栏之下的目录入口
+.chapter__tools {
+  display: none;
+  margin-bottom: 14px;
 }
 
-.nav__volume-title {
-  display: flex;
+.chapter__drawer-btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 7px 8px;
-  border-radius: 6px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: 7px;
   color: var(--lib-color-text-secondary);
   font-size: 12.5px;
-  font-weight: 600;
-  text-align: left;
-  transition: background-color 0.15s;
-
-  &:hover {
-    background-color: var(--lib-color-bg-soft);
-  }
-
-  svg {
-    width: 14px;
-    height: 14px;
-    transition: transform 0.18s;
-  }
-
-  &[data-open="true"] svg {
-    transform: rotate(180deg);
-  }
-}
-
-.nav__link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px 6px 10px;
-  border-left: 2px solid transparent;
-  border-radius: 0 6px 6px 0;
-  color: var(--lib-color-text-muted);
-  font-size: 12.5px;
-  line-height: 1.55;
   transition:
-    color 0.15s,
-    background-color 0.15s,
-    border-color 0.15s;
+    border-color 0.15s,
+    color 0.15s;
 
   &:hover {
-    background-color: var(--lib-color-bg-soft);
+    border-color: var(--lib-color-primary-line);
     color: var(--lib-color-text);
   }
 
-  &[data-active="true"] {
-    border-left-color: var(--lib-color-primary);
-    background-color: var(--lib-color-primary-soft);
-    color: var(--lib-color-primary);
+  svg {
+    width: 15px;
+    height: 15px;
   }
-}
-
-.nav__order {
-  flex: none;
-  font-family: var(--lib-font-mono);
-  font-size: 11px;
-  opacity: 0.7;
 }
 
 .chapter__crumb {
@@ -434,11 +461,56 @@ onBeforeUnmount(unmountDemos);
     border-left-color: var(--lib-color-primary);
     color: var(--lib-color-text);
   }
+
+  &[data-active="true"] {
+    border-left-color: var(--lib-color-primary);
+    color: var(--lib-color-primary);
+  }
 }
 
 .chapter__error {
   margin-top: 28px;
+  max-width: 34em;
+}
+
+.chapter__error-text {
   color: var(--lib-color-text-secondary);
+  line-height: 1.8;
+}
+
+.chapter__error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.chapter__error-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding-inline: 18px;
+  border-radius: var(--lib-radius-sm);
+  background-color: var(--lib-color-primary);
+  color: var(--lib-color-primary-contrast);
+  font-size: var(--lib-font-size-sm);
+
+  &:hover {
+    background-color: var(--lib-color-primary-hover);
+    color: var(--lib-color-primary-contrast);
+  }
+}
+
+.chapter__error-btn--ghost {
+  border: 1px solid var(--lib-color-line);
+  background-color: transparent;
+  color: var(--lib-color-text-secondary);
+
+  &:hover {
+    border-color: var(--lib-color-primary-line);
+    background-color: transparent;
+    color: var(--lib-color-text);
+  }
 }
 
 .pager {
@@ -488,6 +560,81 @@ onBeforeUnmount(unmountDemos);
   line-height: 1.5;
 }
 
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  background-color: rgba(10, 13, 18, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.drawer__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(292px, 84vw);
+  height: 100%;
+  border-right: 1px solid var(--lib-color-line);
+  background-color: var(--lib-color-panel);
+  box-shadow: 20px 0 48px -28px rgba(10, 13, 18, 0.42);
+}
+
+.drawer__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--lib-color-line);
+}
+
+.drawer__name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.drawer__close {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--lib-color-text-muted);
+  font-size: 17px;
+  line-height: 1;
+
+  &:hover {
+    background-color: var(--lib-color-bg-soft);
+    color: var(--lib-color-text);
+  }
+}
+
+.drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 8px 24px;
+}
+
+// 面板从左边推出来，遮罩同步淡入
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.drawer-enter-active .drawer__panel,
+.drawer-leave-active .drawer__panel {
+  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+}
+
+.drawer-enter-from .drawer__panel,
+.drawer-leave-to .drawer__panel {
+  transform: translateX(-100%);
+}
+
 @media (max-width: 1279px) {
   .chapter__layout {
     grid-template-columns: 208px minmax(0, 1fr);
@@ -506,6 +653,10 @@ onBeforeUnmount(unmountDemos);
 
   .chapter__nav {
     display: none;
+  }
+
+  .chapter__tools {
+    display: block;
   }
 
   // 侧栏收起之后没有别的入口翻章，翻页只在这一档出现

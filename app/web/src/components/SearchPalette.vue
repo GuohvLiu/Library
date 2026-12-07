@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router";
 import { loadSearchSources } from "../api/content";
 import { useSearch } from "../composables/useSearch";
+import { lockScroll, unlockScroll } from "../composables/useScrollLock";
 import type { SearchHit, SearchSource } from "../types/content";
 import { searchDocs, splitByPhrase } from "../utils/search";
 
@@ -52,21 +53,6 @@ function move(step: number) {
 async function followActive() {
   await nextTick();
   listRef.value?.querySelector(".is-active")?.scrollIntoView({ block: "nearest" });
-}
-
-// 锁滚动时滚动条会消失，页面瞬间变宽会抖；把这段宽度补回去，布局原地不动
-function lockScroll() {
-  const root = document.documentElement;
-  const gap = window.innerWidth - root.clientWidth;
-
-  root.style.overflow = "hidden";
-  if (gap > 0) root.style.paddingRight = `${gap}px`;
-}
-
-function unlockScroll() {
-  const root = document.documentElement;
-  root.style.overflow = "";
-  root.style.paddingRight = "";
 }
 
 watch(isOpen, (value) => {

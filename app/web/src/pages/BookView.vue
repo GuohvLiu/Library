@@ -1,48 +1,78 @@
 <template>
   <section class="book">
-    <header class="book__head">
-      <h1 class="book__title">{{ book ? book.name : "载入中" }}</h1>
-      <p v-if="book" class="book__desc">{{ book.summary }}</p>
-      <p v-if="book" class="book__meta">
-        {{ book.chapters }} 章 · {{ book.status === "writing" ? "连载中" : "已完稿" }}
-      </p>
-    </header>
+    <template v-if="missing">
+      <header class="book__head">
+        <p class="book__code">404</p>
+        <h1 class="book__title">没有这本书</h1>
+        <p class="book__desc">路径里的「{{ project }}」对不上书架上的任何一本。搜一下书名，或者回首页看看都有哪些。</p>
+      </header>
 
-    <p v-if="error" class="book__error">{{ error }}</p>
+      <div class="book__actions">
+        <button class="book__action" type="button" @click="openSearch()">搜一下</button>
+        <RouterLink class="book__action book__action--ghost" to="/">回到首页</RouterLink>
+      </div>
+    </template>
 
-    <nav v-else-if="book" class="book__volumes">
-      <section v-for="volume in book.volumes" :key="volume.order" class="volume">
-        <h2 class="volume__title">{{ volume.title }}</h2>
-        <ul class="volume__list">
-          <li v-for="chapter in volume.chapters" :key="chapter.order">
-            <RouterLink class="volume__link" :to="`/${book.id}/${volume.order}/${chapter.order}`">
-              <span class="volume__order">{{ chapter.order }}</span>
-              <span class="volume__name">{{ chapter.title }}</span>
-              <span class="volume__level">{{ chapter.level }}</span>
-            </RouterLink>
-          </li>
-        </ul>
-      </section>
-    </nav>
+    <template v-else>
+      <header class="book__head">
+        <h1 class="book__title">{{ book ? book.name : "载入中" }}</h1>
+        <p v-if="book" class="book__desc">{{ book.summary }}</p>
+        <p v-if="book" class="book__meta">
+          {{ book.chapters }} 章 · {{ book.status === "writing" ? "连载中" : "已完稿" }}
+        </p>
+      </header>
 
-    <RouterLink class="book__back" to="/">回到首页</RouterLink>
+      <p v-if="error" class="book__error">{{ error }}</p>
+
+      <nav v-else-if="book" class="book__volumes">
+        <section v-for="volume in book.volumes" :key="volume.order" class="volume">
+          <h2 class="volume__title">{{ volume.title }}</h2>
+          <ul class="volume__list">
+            <li v-for="chapter in volume.chapters" :key="chapter.order">
+              <RouterLink class="volume__link" :to="`/${book.id}/${volume.order}/${chapter.order}`">
+                <span class="volume__order">{{ chapter.order }}</span>
+                <span class="volume__name">{{ chapter.title }}</span>
+                <span class="volume__level">{{ chapter.level }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </section>
+      </nav>
+
+      <RouterLink class="book__back" to="/">回到首页</RouterLink>
+    </template>
   </section>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
-import { loadBook } from "../api/content";
+import { hasProject, loadBook } from "../api/content";
+import { useSearch } from "../composables/useSearch";
+import { setPageMeta } from "../utils/meta";
 import type { Book } from "../types/content";
 
 const props = defineProps<{ project: string }>();
 
+const { openSearch } = useSearch();
+
 const book = ref<Book | null>(null);
 const error = ref("");
+const missing = ref(false);
 
 onMounted(async () => {
+  setPageMeta("载入中 · library");
+
   try {
-    book.value = await loadBook(props.project);
+    if (!(await hasProject(props.project))) {
+      missing.value = true;
+      setPageMeta("这本书不在书架上 · library");
+      return;
+    }
+
+    const loaded = await loadBook(props.project);
+    book.value = loaded;
+    setPageMeta(`${loaded.name} · library`, loaded.summary);
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : "内容读取失败";
   }
@@ -73,6 +103,48 @@ onMounted(async () => {
   margin-top: 10px;
   color: var(--lib-color-text-muted);
   font-size: 12px;
+}
+
+.book__code {
+  color: var(--lib-color-primary-strong);
+  font-family: var(--lib-font-mono);
+  font-size: 44px;
+  line-height: 1;
+}
+
+.book__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.book__action {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding-inline: 20px;
+  border-radius: var(--lib-radius-sm);
+  background-color: var(--lib-color-primary);
+  color: var(--lib-color-primary-contrast);
+  font-size: var(--lib-font-size-sm);
+
+  &:hover {
+    background-color: var(--lib-color-primary-hover);
+    color: var(--lib-color-primary-contrast);
+  }
+}
+
+.book__action--ghost {
+  border: 1px solid var(--lib-color-line);
+  background-color: transparent;
+  color: var(--lib-color-text-secondary);
+
+  &:hover {
+    border-color: var(--lib-color-primary-line);
+    background-color: transparent;
+    color: var(--lib-color-text);
+  }
 }
 
 .book__error {
@@ -139,5 +211,26 @@ onMounted(async () => {
   margin-top: 40px;
   color: var(--lib-color-primary);
   font-size: var(--lib-font-size-sm);
+}
+
+@media (max-width: 767px) {
+  .book {
+    padding: 40px 16px 64px;
+  }
+
+  .book__title {
+    font-size: 26px;
+  }
+
+  .book__volumes {
+    margin-top: 32px;
+  }
+
+  // 手机上一行要够高才好点
+  .volume__link {
+    gap: 10px;
+    padding: 13px 8px;
+    font-size: 14.5px;
+  }
 }
 </style>

@@ -1,13 +1,60 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { RouterLink } from "vue-router";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
 import BrandMark from "./BrandMark.vue";
+import { loadIndex } from "../api/content";
 import { useSearch } from "../composables/useSearch";
 import { useTheme } from "../composables/useTheme";
+import type { ProjectCardData } from "../types/content";
 
+const route = useRoute();
 const { mode, toggle } = useTheme();
 const { openSearch } = useSearch();
 const isDark = computed(() => mode.value === "dark");
+
+const menuOpen = ref(false);
+const projects = ref<ProjectCardData[]>([]);
+const actions = ref<HTMLElement | null>(null);
+
+// 书单要等菜单第一次打开才取，首屏不为它多打一次请求
+async function toggleMenu() {
+  menuOpen.value = !menuOpen.value;
+  if (!menuOpen.value || projects.value.length) return;
+
+  try {
+    projects.value = (await loadIndex()).projects;
+  } catch {
+    projects.value = [];
+  }
+}
+
+// 点别处收起菜单，点在按钮和面板内部不算
+function onPointerDown(event: PointerEvent) {
+  if (!menuOpen.value) return;
+
+  const target = event.target;
+  if (target instanceof Node && actions.value?.contains(target)) return;
+
+  menuOpen.value = false;
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape") menuOpen.value = false;
+}
+
+watch(() => route.fullPath, () => {
+  menuOpen.value = false;
+});
+
+onMounted(() => {
+  document.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("keydown", onKeydown);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("pointerdown", onPointerDown);
+  window.removeEventListener("keydown", onKeydown);
+});
 </script>
 
 <template>
@@ -18,44 +65,84 @@ const isDark = computed(() => mode.value === "dark");
     </RouterLink>
 
     <nav class="header__nav">
-      <RouterLink class="header__link" to="/">我的书架</RouterLink>
+      <RouterLink class="header__link" to="/">开放图书馆</RouterLink>
     </nav>
 
     <span class="header__gap" />
 
-    <button class="header__search" type="button" @click="openSearch()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-        <circle cx="11" cy="11" r="6.4" />
-        <path d="M16 16l4 4" />
-      </svg>
-      <span class="header__search-text">搜索</span>
-      <kbd>/</kbd>
-    </button>
+    <div ref="actions" class="header__actions">
+      <button class="header__search" type="button" @click="openSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.4" />
+          <path d="M16 16l4 4" />
+        </svg>
+        <span class="header__search-text">搜索</span>
+        <kbd>/</kbd>
+      </button>
 
-    <button class="header__icon" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'" @click="toggle">
-      <svg
-        v-if="isDark"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
+      <button class="header__icon" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'" @click="toggle">
+        <svg
+          v-if="isDark"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
+        </svg>
+        <svg
+          v-else
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 13.5A8.2 8.2 0 0 1 10.5 4 8.5 8.5 0 1 0 20 13.5Z" />
+        </svg>
+      </button>
+
+      <button
+        class="header__icon header__menu"
+        type="button"
+        aria-label="打开菜单"
+        :aria-expanded="menuOpen"
+        @click="toggleMenu"
       >
-        <circle cx="12" cy="12" r="4.2" />
-        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
-      </svg>
-      <svg
-        v-else
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M20 13.5A8.2 8.2 0 0 1 10.5 4 8.5 8.5 0 1 0 20 13.5Z" />
-      </svg>
-    </button>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <Transition name="sheet">
+        <div v-if="menuOpen" class="sheet">
+          <RouterLink class="sheet__link" to="/">开放图书馆</RouterLink>
+
+          <p class="sheet__label">单元</p>
+          <RouterLink
+            v-for="item in projects"
+            :key="item.id"
+            class="sheet__link"
+            :to="item.href"
+          >
+            {{ item.name }}
+            <span class="sheet__count">{{ item.chapters }} 章</span>
+          </RouterLink>
+
+          <a
+            class="sheet__link sheet__link--out"
+            href="https://github.com/GuohvLiu"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </Transition>
+    </div>
   </header>
 </template>
 
@@ -129,6 +216,81 @@ const isDark = computed(() => mode.value === "dark");
   flex: 1;
 }
 
+.header__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// 桌面端导航是摊开的，菜单按钮只在窄屏出现
+.header__icon.header__menu {
+  display: none;
+}
+
+.sheet {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  width: 236px;
+  padding: 8px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: var(--lib-radius-md);
+  background-color: var(--lib-color-panel);
+  box-shadow: 0 18px 44px -22px rgba(10, 13, 18, 0.36);
+}
+
+.sheet__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  color: var(--lib-color-text-secondary);
+  font-size: 13px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background-color: var(--lib-color-bg-soft);
+    color: var(--lib-color-text);
+  }
+
+  &.router-link-exact-active {
+    color: var(--lib-color-text);
+    font-weight: 550;
+  }
+}
+
+.sheet__label {
+  margin: 8px 0 4px;
+  padding-inline: 9px;
+  color: var(--lib-color-text-muted);
+  font-size: 11px;
+}
+
+.sheet__count {
+  flex: none;
+  color: var(--lib-color-text-muted);
+  font-size: 11px;
+}
+
+.sheet-enter-active,
+.sheet-leave-active {
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.sheet-enter-from,
+.sheet-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+
 .header__search {
   display: flex;
   align-items: center;
@@ -186,7 +348,22 @@ const isDark = computed(() => mode.value === "dark");
   }
 }
 
-// 窄屏只留一个放大镜，键位提示省掉
+// 窄屏导航收进菜单，顶栏只留品牌、搜索、主题、菜单四个块
+@media (max-width: 767px) {
+  .header {
+    gap: 8px;
+  }
+
+  .header__nav {
+    display: none;
+  }
+
+  .header__icon.header__menu {
+    display: grid;
+  }
+}
+
+// 再窄一档只留一个放大镜，键位提示省掉
 @media (max-width: 640px) {
   .header {
     padding-inline: 16px;

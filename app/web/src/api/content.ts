@@ -9,7 +9,7 @@ async function readJson<T>(path: string): Promise<T> {
   // 产物没生成时，开发服务器会把 index.html 当成功返回，这里提前拦住，别让它崩在 JSON.parse
   const type = response.headers.get("content-type") ?? "";
   if (type.includes("text/html")) {
-    throw new Error(`/content/${path} 返回的是首页而不是数据，先跑一次 npm run build:content`);
+    throw new Error(`/content/${path} 返回的是首页而不是数据（这份文件不存在，或者还没跑过 npm run build:content）`);
   }
 
   return response.json() as Promise<T>;
@@ -39,6 +39,12 @@ export const loadChapter = (id: string, volume: string, chapter: string) =>
   once(`chapter:${id}/${volume}/${chapter}`, () =>
     readJson<Chapter>(`${id}/${volume}/${chapter}.json`)
   );
+
+// 先看书单里有没有这本，再决定去取书；不然不存在的路径会一头撞进兜底的 index.html
+export async function hasProject(id: string): Promise<boolean> {
+  const index = await loadIndex();
+  return index.projects.some((item) => item.id === id);
+}
 
 const loadSearchCatalog = () => once("search:catalog", () => readJson<SearchCatalog>("search/index.json"));
 
