@@ -1,5 +1,5 @@
 {
-  "name": "@cloud-shelf/api-worker",
+  "name": "@library/api-worker",
   "private": true,
   "type": "module",
   "scripts": {

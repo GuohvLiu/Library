@@ -1,13 +1,21 @@
 {
-  "name": "cloud-shelf",
+  "name": "library",
   "private": true,
   "type": "module",
-  "workspaces": ["app/*", "packages/*"],
+  "workspaces": [
+    "app/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "npm run dev -w @cloud-shelf/web",
-    "build": "npm run build -w @cloud-shelf/web",
-    "typecheck": "npm run typecheck -w @cloud-shelf/web",
-    "cf:dev": "npm run build && npm run dev -w @cloud-shelf/api-worker",
-    "deploy": "npm run build && npm run deploy -w @cloud-shelf/api-worker"
+    "dev": "npm run build:content && npm run dev -w @library/web",
+    "build:content": "node scripts/build-content.mjs",
+    "build": "npm run build:content && npm run build -w @library/web",
+    "typecheck": "npm run typecheck -w @library/web",
+    "cf:dev": "npm run build && npm run dev -w @library/api-worker",
+    "deploy": "npm run build && npm run deploy -w @library/api-worker"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "markdown-it": "^15.0.3"
   }
 }

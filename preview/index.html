@@ -645,7 +645,7 @@ CREATE INDEX idx_orders_created ON orders (created_at DESC);</code></pre>
 
     <div class="quota">
       <div class="t"><span>配额</span><span>一次下单的账</span></div>
-      <p>一次下单写 2 行（<code>orders</code> 一条、<code>order_items</code> 一条；库存更新按扫描行计）。免费额度每天 10 万行写入，等于 <strong>5 万单/天</strong>。</p>
+      <p>一次下单写 2 行（<code>orders</code> 一条、<code>order_items</code> 一条；库存更新按扫描行计）。每天 10 万行写入的上限，等于 <strong>5 万单/天</strong>。</p>
       <div class="quota-grid">
         <div class="quota-cell"><span class="k">单次写入</span><span class="v">2 行</span></div>
         <div class="quota-cell"><span class="k">每日上限</span><span class="v">100,000 行</span></div>
@@ -809,7 +809,7 @@ CREATE INDEX idx_orders_created ON orders (created_at DESC);
 
 :::quota
 一次下单写 2 行（orders 一条、order_items 一条；库存更新按扫描行计）。
-免费额度每天 10 万行写入，等于 5 万单/天。文档站和演示站共用这个池子，
+每天 10 万行写入的上限，等于 5 万单/天。文档站和演示站共用这个池子，
 所以演示库必须每天清一次。
 :::
 

@@ -86,7 +86,7 @@ CREATE INDEX idx_orders_created ON orders (created_at DESC);
 ```
 
 :::quota
-一次下单写 2 行（orders 一条、order_items 一条；库存更新按扫描行计）。免费额度每天 10 万行写入，等于 **5 万单/天**。文档站和演示站共用这个池子，所以演示库必须每天清一次。
+一次下单写 2 行（orders 一条、order_items 一条；库存更新按扫描行计）。每天 10 万行写入的上限，等于 **5 万单/天**。文档站和演示站共用这个池子，所以演示库必须每天清一次。
 :::
 
 :::pit

@@ -1,5 +1,5 @@
 {
-  "name": "@cloud-shelf/web",
+  "name": "@library/web",
   "private": true,
   "type": "module",
   "scripts": {
