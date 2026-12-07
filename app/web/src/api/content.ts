@@ -1,10 +1,17 @@
-import type { Book, Chapter, SiteIndex } from "../types/content";
+import type { Book, Chapter, SearchCatalog, SearchShard, SearchSource, SiteIndex } from "../types/content";
 
 async function readJson<T>(path: string): Promise<T> {
   const response = await fetch(`/content/${path}`);
   if (!response.ok) {
     throw new Error(`读不到 /content/${path}（${response.status}）`);
   }
+
+  // 产物没生成时，开发服务器会把 index.html 当成功返回，这里提前拦住，别让它崩在 JSON.parse
+  const type = response.headers.get("content-type") ?? "";
+  if (type.includes("text/html")) {
+    throw new Error(`/content/${path} 返回的是首页而不是数据，先跑一次 npm run build:content`);
+  }
+
   return response.json() as Promise<T>;
 }
 
@@ -32,3 +39,15 @@ export const loadChapter = (id: string, volume: string, chapter: string) =>
   once(`chapter:${id}/${volume}/${chapter}`, () =>
     readJson<Chapter>(`${id}/${volume}/${chapter}.json`)
   );
+
+const loadSearchCatalog = () => once("search:catalog", () => readJson<SearchCatalog>("search/index.json"));
+
+const loadSearchShard = (id: string) => once(`search:${id}`, () => readJson<SearchShard>(`search/${id}.json`));
+
+// 检索要跨书比对，所以先把所有分片并成一份；分片本身是缓存的，反复打开不会再请求
+export async function loadSearchSources(): Promise<SearchSource[]> {
+  const catalog = await loadSearchCatalog();
+  const shards = await Promise.all(catalog.books.map((book) => loadSearchShard(book.id)));
+
+  return shards.flatMap((shard) => shard.docs.map((doc) => ({ ...doc, book: shard.name })));
+}

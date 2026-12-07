@@ -7,7 +7,10 @@ import MeterStat from "../components/MeterStat.vue";
 import ProjectCard from "../components/ProjectCard.vue";
 import SparkLine from "../components/SparkLine.vue";
 import { usage } from "../data/usage";
+import { useSearch } from "../composables/useSearch";
 import type { SiteIndex } from "../types/content";
+
+const { openSearch } = useSearch();
 
 const index = ref<SiteIndex | null>(null);
 const error = ref("");
@@ -40,15 +43,23 @@ onMounted(async () => {
 <template>
   <section class="hero">
     <div class="hero__sky">
-      <KnowledgeSky :points="chapterTotal" :from="0.54" :to="0.92" />
+      <KnowledgeSky :points="chapterTotal" :from="0.5" :to="0.99" :top="0.1" :bottom="0.94" />
     </div>
 
     <div class="hero__main">
       <span class="hero__eyebrow">开源 · 免登录 · 全站可读</span>
-      <h1 class="hero__title">把经验一本一本摆上书架</h1>
+      <h1 class="hero__title">把札记整理成一本一本有用的书</h1>
       <p class="hero__desc">
         每个经验的积累都可以书写出一本厚重的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。
       </p>
+      <button class="hero__search" type="button" @click="openSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.4" />
+          <path d="M16 16l4 4" />
+        </svg>
+        <span>搜章节，也搜正文里的词</span>
+        <kbd>/</kbd>
+      </button>
       <div class="hero__stats">
         <div v-for="item in stats" :key="item.label" class="stat">
           <span class="stat__value">{{ item.value }}</span>
@@ -113,8 +124,8 @@ onMounted(async () => {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mask-image: radial-gradient(115% 95% at 74% 46%, #000 34%, transparent 82%);
-  -webkit-mask-image: radial-gradient(115% 95% at 74% 46%, #000 34%, transparent 82%);
+  mask-image: radial-gradient(128% 118% at 70% 44%, #000 44%, transparent 88%);
+  -webkit-mask-image: radial-gradient(128% 118% at 70% 44%, #000 44%, transparent 88%);
 }
 
 .hero__main {
@@ -163,6 +174,51 @@ onMounted(async () => {
   flex-wrap: wrap;
   gap: 34px;
   margin-top: 36px;
+}
+
+// 长得像输入框，其实是个按钮，点开走同一个搜索弹层
+.hero__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(388px, 100%);
+  height: 42px;
+  margin-top: 24px;
+  padding: 0 10px 0 13px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--lib-color-panel) 72%, transparent);
+  color: var(--lib-color-text-muted);
+  font-size: 13.5px;
+  line-height: 1;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--lib-color-primary-line);
+    box-shadow: var(--lib-shadow-card);
+  }
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  span {
+    flex: 1;
+    text-align: left;
+  }
+
+  kbd {
+    flex: none;
+    padding: 2px 6px;
+    border: 1px solid var(--lib-color-line);
+    border-radius: 5px;
+    font-family: var(--lib-font-mono);
+    font-size: 10.5px;
+  }
 }
 
 .stat__value {

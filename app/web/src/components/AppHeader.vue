@@ -2,9 +2,11 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import BrandMark from "./BrandMark.vue";
+import { useSearch } from "../composables/useSearch";
 import { useTheme } from "../composables/useTheme";
 
 const { mode, toggle } = useTheme();
+const { openSearch } = useSearch();
 const isDark = computed(() => mode.value === "dark");
 </script>
 
@@ -20,6 +22,15 @@ const isDark = computed(() => mode.value === "dark");
     </nav>
 
     <span class="header__gap" />
+
+    <button class="header__search" type="button" @click="openSearch()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <circle cx="11" cy="11" r="6.4" />
+        <path d="M16 16l4 4" />
+      </svg>
+      <span class="header__search-text">搜索</span>
+      <kbd>/</kbd>
+    </button>
 
     <button class="header__icon" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'" @click="toggle">
       <svg
@@ -118,6 +129,41 @@ const isDark = computed(() => mode.value === "dark");
   flex: 1;
 }
 
+.header__search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 8px 0 9px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: 7px;
+  color: var(--lib-color-text-muted);
+  font-size: 12.5px;
+  line-height: 1;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    border-color: var(--lib-color-primary-line);
+    color: var(--lib-color-text-secondary);
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  kbd {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: var(--lib-color-bg-soft);
+    color: var(--lib-color-text-muted);
+    font-family: var(--lib-font-mono);
+    font-size: 10.5px;
+  }
+}
+
 .header__icon {
   display: grid;
   place-items: center;
@@ -137,6 +183,22 @@ const isDark = computed(() => mode.value === "dark");
   svg {
     width: 17px;
     height: 17px;
+  }
+}
+
+// 窄屏只留一个放大镜，键位提示省掉
+@media (max-width: 640px) {
+  .header {
+    padding-inline: 16px;
+  }
+
+  .header__search {
+    padding-inline: 7px;
+
+    .header__search-text,
+    kbd {
+      display: none;
+    }
   }
 }
 </style>

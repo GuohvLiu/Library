@@ -7,8 +7,10 @@ const props = withDefaults(
     stars?: number;
     from?: number;
     to?: number;
+    top?: number;
+    bottom?: number;
   }>(),
-  { points: 0, stars: 56, from: 0.12, to: 0.88 }
+  { points: 0, stars: 56, from: 0.12, to: 0.88, top: 0.3, bottom: 0.7 }
 );
 
 interface Star {
@@ -19,6 +21,7 @@ interface Star {
   speed: number;
   base: number;
   amp: number;
+  sway: number;
 }
 
 const host = ref<HTMLCanvasElement | null>(null);
@@ -56,17 +59,39 @@ function buildSky() {
   const next = random(20261207);
   const count = Math.min(Math.max(props.points, 3), 12);
 
-  // 亮星沿着一条起伏的带子铺开，连起来才像星座；落点由 from/to 决定，可以只占画面的一段
+  // 星座拆两条臂：主臂从左上斜向右下，副臂从中段分叉出去，横竖都撑得开
+  const spanX = props.to - props.from;
+  const spanY = props.bottom - props.top;
+  const mainCount = Math.max(2, Math.ceil(count * 0.6));
+  const branchCount = count - mainCount;
+
   for (let index = 0; index < count; index += 1) {
-    const step = count === 1 ? 0.5 : index / (count - 1);
+    const onMain = index < mainCount;
+    const step = onMain
+      ? mainCount === 1
+        ? 0.5
+        : index / (mainCount - 1)
+      : branchCount <= 1
+        ? 0.6
+        : (index - mainCount) / (branchCount - 1);
+
+    const x = onMain
+      ? props.from + step * spanX * 0.74 + Math.sin(step * Math.PI * 1.9 + 0.5) * 0.055
+      : props.from + spanX * (0.36 + step * 0.62) + Math.sin(step * Math.PI * 1.3) * 0.045;
+
+    const y = onMain
+      ? props.top + step * spanY * 0.58 + Math.cos(step * Math.PI * 1.4 + 0.9) * 0.1
+      : props.top + spanY * (0.62 + step * 0.34) + Math.cos(step * Math.PI * 1.6 + 2.1) * 0.06;
+
     bright.push({
-      x: props.from + step * (props.to - props.from) + (next() - 0.5) * 0.05,
-      y: 0.5 + Math.sin(step * Math.PI * 1.6 + 0.7) * 0.21 + (next() - 0.5) * 0.05,
-      radius: 2 + next() * 0.8,
+      x: x + (next() - 0.5) * 0.035,
+      y: y + (next() - 0.5) * 0.035,
+      radius: 2 + next() * 0.9,
       phase: next() * Math.PI * 2,
-      speed: 0.5 + next() * 0.5,
+      speed: 0.55 + next() * 0.6,
       base: 0.62,
-      amp: 0.34
+      amp: 0.38,
+      sway: 0.008 + next() * 0.01
     });
   }
 
@@ -81,9 +106,10 @@ function buildSky() {
       y,
       radius: 0.7 + next() * 0.7,
       phase: next() * Math.PI * 2,
-      speed: 0.25 + next() * 0.35,
+      speed: 0.25 + next() * 0.4,
       base: 0.16,
-      amp: 0.14
+      amp: 0.16,
+      sway: 0
     });
   }
 }
@@ -111,12 +137,20 @@ function resize() {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 }
 
+// 星星在小范围里漂，连线跟着端点一起动，整片星座就有了呼吸感
+function position(star: Star, seconds: number) {
+  const drift = star.sway;
+  const x = star.x + (drift ? Math.sin(seconds * star.speed * 0.55 + star.phase) * drift : 0);
+  const y = star.y + (drift ? Math.cos(seconds * star.speed * 0.42 + star.phase * 1.3) * drift * 0.8 : 0);
+
+  return { x: x * width, y: y * height };
+}
+
 function paintStar(star: Star, seconds: number, glow: boolean) {
   if (!ctx) return;
 
   const alpha = star.base + star.amp * Math.sin(seconds * star.speed + star.phase);
-  const x = star.x * width;
-  const y = star.y * height;
+  const { x, y } = position(star, seconds);
 
   ctx.globalAlpha = Math.max(alpha, 0.04);
   ctx.beginPath();
@@ -140,23 +174,26 @@ function paint(seconds: number) {
   // 星座连线：相邻两颗必连，每隔一颗补一根长线，形状不至于太规整
   ctx.strokeStyle = palette.line;
   ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.72 + Math.sin(seconds * 0.4) * 0.22;
   ctx.beginPath();
 
   for (let index = 0; index < bright.length - 1; index += 1) {
-    const from = bright[index];
-    ctx.moveTo(from.x * width, from.y * height);
+    const from = position(bright[index], seconds);
+    ctx.moveTo(from.x, from.y);
 
-    const next = bright[index + 1];
-    ctx.lineTo(next.x * width, next.y * height);
+    const next = position(bright[index + 1], seconds);
+    ctx.lineTo(next.x, next.y);
 
     const far = bright[index + 3];
-    if (index % 2 === 0 && far) {
-      ctx.moveTo(from.x * width, from.y * height);
-      ctx.lineTo(far.x * width, far.y * height);
+    if (index % 2 === 0 && far && Math.abs(far.x - bright[index].x) + Math.abs(far.y - bright[index].y) < 0.62) {
+      const target = position(far, seconds);
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(target.x, target.y);
     }
   }
 
   ctx.stroke();
+  ctx.globalAlpha = 1;
 
   ctx.fillStyle = palette.star;
   for (const star of dim) paintStar(star, seconds, false);
@@ -227,7 +264,7 @@ onMounted(() => {
 });
 
 watch(
-  () => props.points,
+  () => [props.points, props.from, props.to, props.top, props.bottom],
   () => {
     buildSky();
     if (!frameId) paint(0);
