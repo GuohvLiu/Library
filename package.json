@@ -1,0 +1,13 @@
+{
+  "name": "cloud-shelf",
+  "private": true,
+  "type": "module",
+  "workspaces": ["app/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev -w @cloud-shelf/web",
+    "build": "npm run build -w @cloud-shelf/web",
+    "typecheck": "npm run typecheck -w @cloud-shelf/web",
+    "cf:dev": "npm run build && npm run dev -w @cloud-shelf/api-worker",
+    "deploy": "npm run build && npm run deploy -w @cloud-shelf/api-worker"
+  }
+}

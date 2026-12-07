@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>让 Worker 读一次 D1 · CloudRein</title>
+<style>
+/* ===== 设计变量 ===== */
+:root{
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --soft:#f6f7f9;
+  --soft-2:#f0f2f5;
+  --line:#e6e8ec;
+  --line-2:#d8dce2;
+  --tx:#1a1d21;
+  --tx-2:#4c545e;
+  --tx-3:#7c848f;
+  --accent:#3b5bdb;
+  --accent-2:#eef1fd;
+  --ok:#0f8a5f;
+  --ok-2:#eaf7f1;
+  --warn:#a95f0b;
+  --warn-2:#fdf4e7;
+  --danger:#c0392b;
+  --danger-2:#fceeec;
+  --code-bg:#fcfcfd;
+  --code-head:#f4f5f8;
+  --tk-k:#cf222e;
+  --tk-s:#0a3069;
+  --tk-n:#0550ae;
+  --tk-c:#6e7781;
+  --tk-t:#953800;
+  --tk-f:#8250df;
+  --radius:10px;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0e1116;
+  --panel:#131820;
+  --soft:#171d26;
+  --soft-2:#1c232d;
+  --line:#232b36;
+  --line-2:#2f3945;
+  --tx:#e7ebf0;
+  --tx-2:#aab3c0;
+  --tx-3:#79838f;
+  --accent:#7c96ff;
+  --accent-2:#1a2136;
+  --ok:#4bd39b;
+  --ok-2:#12271f;
+  --warn:#f0b45f;
+  --warn-2:#2a2115;
+  --danger:#ff8b7b;
+  --danger-2:#2b1815;
+  --code-bg:#11161d;
+  --code-head:#161c24;
+  --tk-k:#ff7b72;
+  --tk-s:#a5d6ff;
+  --tk-n:#79c0ff;
+  --tk-c:#8b949e;
+  --tk-t:#ffa657;
+  --tk-f:#d2a8ff;
+}
+
+/* ===== 基础 ===== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--tx);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:40;
+  height:56px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 24px;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;flex:none}
+.mark{width:20px;height:20px;border-radius:5px;background:var(--accent);position:relative;flex:none}
+.mark::before,.mark::after{content:"";position:absolute;left:4px;right:4px;height:2px;background:#fff;border-radius:2px;opacity:.9}
+.mark::before{top:7px}
+.mark::after{top:12px;right:8px}
+.brand-name{font-weight:650;letter-spacing:-.01em;font-size:15px}
+.crumb{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--tx-3);min-width:0}
+.crumb .sep{opacity:.5}
+.crumb .now{color:var(--tx-2)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.search{
+  display:flex;align-items:center;gap:8px;
+  width:200px;height:32px;padding:0 10px;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--soft);color:var(--tx-3);font-size:13px;
+}
+.search kbd{
+  margin-left:auto;font-family:var(--mono);font-size:11px;
+  border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;
+  padding:0 4px;color:var(--tx-3);background:var(--panel);
+}
+.icon-btn{
+  width:32px;height:32px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--tx-2);
+}
+.icon-btn:hover{border-color:var(--line-2);color:var(--tx)}
+.md-btn{
+  height:32px;padding:0 11px;display:flex;align-items:center;gap:7px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel);
+  color:var(--tx-2);font-size:13px;
+}
+.md-btn:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+
+/* ===== 三栏骨架 ===== */
+.shell{
+  max-width:1440px;margin:0 auto;padding:0 24px;
+  display:grid;grid-template-columns:236px minmax(0,1fr) 206px;gap:48px;
+}
+
+/* ===== 左侧章节树 ===== */
+.sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:28px 0 60px;border-right:1px solid var(--line)}
+.side-group{margin-bottom:26px}
+.side-title{
+  font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--tx-3);margin:0 0 8px 10px;
+}
+.side-link{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 10px;border-radius:7px;font-size:13.5px;color:var(--tx-2);
+  border-left:2px solid transparent;
+}
+.side-link:hover{background:var(--soft);color:var(--tx)}
+.side-link .num{font-family:var(--mono);font-size:11px;color:var(--tx-3);flex:none}
+.side-link.active{background:var(--accent-2);color:var(--accent);font-weight:600;border-left-color:var(--accent)}
+.side-link.active .num{color:var(--accent)}
+.side-link.done .num{color:var(--ok)}
+.side-link.muted{color:var(--tx-3)}
+
+/* ===== 正文 ===== */
+.doc{max-width:760px;padding:34px 0 90px;min-width:0}
+.kicker{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx-3);margin-bottom:10px}
+.kicker .pill{
+  padding:1px 7px;border-radius:5px;background:var(--soft-2);
+  border:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--tx-2);
+}
+h1{font-size:34px;line-height:1.3;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.lede{font-size:16.5px;color:var(--tx-2);margin:0 0 18px;line-height:1.7}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  height:24px;padding:0 9px;border-radius:6px;background:var(--soft);
+  border:1px solid var(--line);font-size:12px;color:var(--tx-2);
+}
+.chip.accent{background:var(--accent-2);border-color:color-mix(in srgb,var(--accent) 26%,var(--line));color:var(--accent)}
+.meta .spacer{margin-left:auto;font-size:12px;color:var(--tx-3)}
+
+h2{
+  font-size:22px;line-height:1.45;letter-spacing:-.01em;font-weight:650;
+  margin:46px 0 14px;scroll-margin-top:78px;display:flex;align-items:baseline;gap:10px;
+}
+h2 .sec{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500;letter-spacing:0}
+p{margin:0 0 16px}
+strong{font-weight:650}
+code:not(pre code){
+  font-family:var(--mono);font-size:.88em;
+  background:var(--soft);border:1px solid var(--line);
+  border-radius:4px;padding:1px 5px;color:var(--tx);
+}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+
+/* ===== 内嵌卡片 ===== */
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin:20px 0}
+.card-pad{padding:16px 18px}
+
+.lead-card{
+  border-left:3px solid var(--accent);
+  background:linear-gradient(180deg,var(--accent-2),transparent 70%);
+  border-radius:8px;padding:16px 18px;margin:22px 0;
+}
+.lead-card p{margin:0;font-size:15.5px;color:var(--tx)}
+.lead-card p + p{margin-top:10px}
+
+blockquote{
+  margin:18px 0;padding:12px 16px;border-left:3px solid var(--line-2);
+  background:var(--soft);border-radius:0 8px 8px 0;color:var(--tx-2);font-size:15px;
+}
+blockquote p:last-child{margin-bottom:0}
+
+/* 对照表 */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:22px 0}
+.compare-head{
+  display:flex;align-items:center;gap:7px;padding:9px 14px;
+  font-size:12px;font-weight:600;letter-spacing:.02em;
+  background:var(--soft);border-bottom:1px solid var(--line);color:var(--tx-2);
+}
+.compare-head.b{border-left:1px solid var(--line);color:var(--accent)}
+.compare-row{display:flex;flex-direction:column;padding:11px 14px;font-size:14px;line-height:1.6;border-bottom:1px solid var(--line)}
+.compare-row.b{border-left:1px solid var(--line);background:color-mix(in srgb,var(--accent-2) 45%,transparent)}
+.compare-row:nth-last-child(-n+2){border-bottom:0}
+.compare .old{font-family:var(--mono);font-size:12.5px;color:var(--tx-3);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--danger) 55%,transparent)}
+.compare .new{font-family:var(--mono);font-size:12.5px;color:var(--tx)}
+
+/* ===== 代码块 ===== */
+.code{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:20px 0;background:var(--code-bg)}
+.code-head{
+  display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;
+  background:var(--code-head);border-bottom:1px solid var(--line);
+}
+.code-head .fname{font-family:var(--mono);font-size:12.5px;color:var(--tx-2)}
+.code-head .lang{
+  font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--tx-3);border:1px solid var(--line-2);border-radius:4px;padding:0 5px;line-height:16px;
+}
+.code-head .run{
+  display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ok);
+  background:var(--ok-2);border-radius:4px;padding:1px 6px;
+}
+.copy{
+  margin-left:auto;height:24px;padding:0 8px;border-radius:5px;
+  border:1px solid var(--line-2);background:var(--panel);color:var(--tx-3);
+  font-size:11.5px;font-family:var(--sans);
+}
+.copy:hover{color:var(--tx);border-color:var(--tx-3)}
+.code-body{
+  margin:0;padding:14px 0;overflow:auto;font-family:var(--mono);
+  font-size:13px;line-height:1.7;tab-size:2;
+}
+.line{display:flex;min-width:max-content}
+.line .no{
+  flex:none;width:44px;text-align:right;padding-right:14px;
+  color:var(--tx-3);opacity:.55;user-select:none;
+}
+.line .src{white-space:pre;padding-right:18px}
+.line.hl{background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:inset 2px 0 0 var(--accent)}
+.tk-k{color:var(--tk-k)}
+.tk-s{color:var(--tk-s)}
+.tk-n{color:var(--tk-n)}
+.tk-c{color:var(--tk-c);font-style:italic}
+.tk-t{color:var(--tk-t)}
+.tk-f{color:var(--tk-f)}
+
+/* ===== 演示 ===== */
+.demo{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:24px 0;background:var(--panel)}
+.demo-head{
+  display:flex;align-items:center;gap:9px;padding:10px 14px;
+  border-bottom:1px solid var(--line);background:var(--soft);
+  font-size:12.5px;font-weight:600;color:var(--tx-2);
+}
+.demo-head .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
+.demo-head .live{
+  margin-left:auto;font-weight:500;font-size:11px;color:var(--tx-3);
+  font-family:var(--mono);
+}
+.demo-body{padding:16px}
+.form{display:grid;grid-template-columns:1.4fr .7fr auto;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:11.5px;color:var(--tx-3);font-weight:500}
+.field input[type=text],.field input[type=number],.field select{
+  height:34px;border:1px solid var(--line);border-radius:7px;background:var(--bg);
+  color:var(--tx);font-family:var(--sans);font-size:13.5px;padding:0 10px;width:100%;
+}
+.field input:focus,.field select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.submit{
+  height:34px;padding:0 16px;border-radius:7px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;
+}
+.submit:hover{filter:brightness(1.06)}
+.submit:disabled{opacity:.6;cursor:default;filter:none}
+.form-foot{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
+.toggle{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx-2);cursor:pointer}
+.toggle input{accent-color:var(--danger);width:14px;height:14px}
+.ghost{
+  height:26px;padding:0 9px;border-radius:6px;border:1px solid var(--line);
+  background:transparent;color:var(--tx-3);font-size:12px;
+}
+.ghost:hover{color:var(--tx);border-color:var(--line-2)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 12px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--soft)}
+.stat .k{display:block;font-size:11.5px;color:var(--tx-3);margin-bottom:2px}
+.stat .v{display:block;font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:-.02em}
+.stat .v small{font-size:11px;font-weight:400;color:var(--tx-3);margin-left:3px}
+
+.bar{height:7px;border-radius:4px;background:var(--soft-2);overflow:hidden;border:1px solid var(--line)}
+.bar > i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .35s ease}
+.bar-label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx-3);margin-top:6px;font-family:var(--mono)}
+
+table.orders{width:100%;border-collapse:collapse;margin-top:14px;font-size:12.5px}
+table.orders th{
+  text-align:left;font-weight:600;color:var(--tx-3);font-size:11px;letter-spacing:.04em;
+  padding:7px 8px;border-bottom:1px solid var(--line);background:transparent;
+}
+table.orders td{padding:8px;border-bottom:1px solid var(--line);color:var(--tx-2);font-family:var(--mono)}
+table.orders tr:last-child td{border-bottom:0}
+table.orders td.name{font-family:var(--sans);color:var(--tx)}
+.empty td{text-align:center;color:var(--tx-3);font-family:var(--sans);padding:18px 8px}
+
+/* ===== 配额与坑 ===== */
+.quota{border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));background:color-mix(in srgb,var(--accent-2) 60%,transparent);border-radius:var(--radius);padding:14px 16px;margin:22px 0}
+.quota .t{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;letter-spacing:.02em}
+.quota p{margin:0;font-size:14.5px;color:var(--tx)}
+.quota-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.quota-cell{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.quota-cell .k{display:block;font-size:11px;color:var(--tx-3)}
+.quota-cell .v{display:block;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--tx)}
+
+.pit{border:1px solid color-mix(in srgb,var(--danger) 24%,var(--line));background:var(--danger-2);border-radius:var(--radius);padding:14px 16px;margin:22px 0}
+.pit .t{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--danger);margin-bottom:6px}
+.pit p{margin:0;font-size:14.5px;color:var(--tx)}
+
+/* ===== 脚注与翻页 ===== */
+.footnote{font-size:13px;color:var(--tx-3);border-top:1px solid var(--line);padding-top:14px;margin-top:40px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.pager a{border:1px solid var(--line);border-radius:9px;padding:11px 14px;display:flex;flex-direction:column;gap:2px}
+.pager a:hover{border-color:var(--line-2);background:var(--soft)}
+.pager .dir{font-size:11px;color:var(--tx-3)}
+.pager .ttl{font-size:14px;font-weight:600}
+.pager a.next{text-align:right;align-items:flex-end}
+
+/* ===== 右侧目录 ===== */
+.toc{position:sticky;top:56px;height:calc(100vh - 56px);padding:32px 0 60px;overflow:auto;font-size:12.5px}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-3);margin-bottom:10px}
+.toc a{display:block;padding:4px 0 4px 11px;color:var(--tx-3);border-left:1px solid var(--line)}
+.toc a:hover{color:var(--tx-2)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc .sub{padding-left:22px;font-size:12px}
+
+/* ===== 抽屉：Markdown 源 ===== */
+.mask{
+  position:fixed;inset:0;background:rgba(10,12,16,.42);opacity:0;pointer-events:none;
+  transition:opacity .22s ease;z-index:60;
+}
+.mask.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(620px,92vw);z-index:61;
+  background:var(--panel);border-left:1px solid var(--line);
+  transform:translateX(100%);transition:transform .26s cubic-bezier(.32,.72,0,1);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:none}
+.drawer-head{
+  display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;
+  border-bottom:1px solid var(--line);flex:none;
+}
+.drawer-head .t{font-size:13.5px;font-weight:600}
+.drawer-head .p{font-family:var(--mono);font-size:11.5px;color:var(--tx-3)}
+.drawer-head .x{
+  margin-left:auto;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);
+  background:var(--panel);color:var(--tx-3);
+}
+.drawer-head .x:hover{color:var(--tx)}
+.md-view{
+  margin:0;padding:14px 0 40px;overflow:auto;flex:1;
+  font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--tx-2);
+}
+.md-view .ln{display:flex}
+.md-view .ln .n{
+  flex:none;width:42px;text-align:right;padding-right:12px;
+  color:var(--tx-3);opacity:.45;user-select:none;
+}
+.md-view .ln .c{white-space:pre-wrap;word-break:break-word;padding-right:16px}
+.md-hint{font-size:11.5px;color:var(--tx-3);padding:0 14px 10px;font-family:var(--sans)}
+
+/* ===== 提示条 ===== */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);
+  padding:9px 16px;border-radius:8px;font-size:13px;
+  background:#1c2128;color:#f6f7f9;border:1px solid #2c3540;
+  opacity:0;pointer-events:none;transition:.2s ease;z-index:70;
+  font-family:var(--sans);white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#3a211e;border-color:#6a332c;color:#ffd9d3}
+
+/* ===== 响应式 ===== */
+@media (max-width:1180px){
+  .shell{grid-template-columns:220px minmax(0,1fr);gap:36px}
+  .toc{display:none}
+}
+@media (max-width:880px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:0 18px;gap:0}
+  .sidebar{display:none}
+  .doc{max-width:none;padding-top:24px}
+  h1{font-size:27px}
+  .form{grid-template-columns:1fr 1fr}
+  .form .submit{grid-column:span 2}
+  .stats{grid-template-columns:1fr 1fr}
+  .quota-grid{grid-template-columns:1fr}
+  .compare{grid-template-columns:1fr}
+  .compare-head.b,.compare-row.b{border-left:0;border-top:1px solid var(--line)}
+  .cmp-pair{border-bottom:1px solid var(--line)}
+  .pager{grid-template-columns:1fr}
+  .search{display:none}
+  .md-btn span.txt{display:none}
+  .crumb .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <span class="brand-name">library</span>
+  </div>
+  <nav class="crumb">
+    <span>guohv.com</span><span class="sep">/</span>
+    <span>library</span><span class="sep">/</span>
+    <span class="hide-sm">cloudrein</span><span class="sep hide-sm">/</span>
+    <span class="now">数据层</span>
+  </nav>
+  <div class="top-right">
+    <div class="search"><span>搜索文档</span><kbd>⌘K</kbd></div>
+    <button class="icon-btn" id="themeBtn" title="切换主题">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+    <button class="md-btn" id="mdBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+        <path d="M14 3v5h5"></path>
+      </svg>
+      <span class="txt">Markdown 源文件</span>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ===== 左侧章节树 ===== -->
+  <aside class="sidebar">
+    <div class="side-group">
+      <p class="side-title">开始</p>
+      <a class="side-link done" href="#"><span class="num">00</span><span>这本书在讲什么</span></a>
+    </div>
+    <div class="side-group">
+      <p class="side-title">A · 基座</p>
+      <a class="side-link done" href="#"><span class="num">A1</span><span>运行时与 isolate</span></a>
+      <a class="side-link done" href="#"><span class="num">A2</span><span>Node 兼容的边界</span></a>
+      <a class="side-link" href="#"><span class="num">A3</span><span>wrangler 全流程</span></a>
+    </div>
+    <div class="side-group">
+      <p class="side-title">B · 数据层</p>
+      <a class="side-link" href="#"><span class="num">B1</span><span>建库与绑定</span></a>
+      <a class="side-link" href="#"><span class="num">B2</span><span>迁移与回滚</span></a>
+      <a class="side-link active" href="#"><span class="num">B3</span><span>事务的边界</span></a>
+      <a class="side-link" href="#"><span class="num">B4</span><span>分页与扫描行</span></a>
+      <a class="side-link" href="#"><span class="num">B5</span><span>R2 与预签名</span></a>
+    </div>
+    <div class="side-group">
+      <p class="side-title">C · 身份</p>
+      <a class="side-link muted" href="#"><span class="num">C1</span><span>Cookie 会话</span></a>
+      <a class="side-link muted" href="#"><span class="num">C2</span><span>限流与滥用</span></a>
+    </div>
+    <div class="side-group">
+      <p class="side-title">D · 上线</p>
+      <a class="side-link muted" href="#"><span class="num">D1</span><span>域名与证书</span></a>
+      <a class="side-link muted" href="#"><span class="num">D2</span><span>构建与部署</span></a>
+    </div>
+  </aside>
+
+  <!-- ===== 正文 ===== -->
+  <main class="doc">
+    <div class="kicker">
+      <span class="pill">B3</span>
+      <span>数据层 · 第 3 节</span>
+      <span>·</span>
+      <span>阅读约 6 分钟</span>
+    </div>
+    <h1>让 Worker 读一次 D1</h1>
+    <p class="lede">从建库到一次批量写入，把“没有交互式事务”这件事讲成能照着做的步骤。</p>
+    <div class="meta">
+      <span class="chip accent">D1</span>
+      <span class="chip">配额</span>
+      <span class="chip">示例可运行</span>
+      <span class="spacer">2026-12-08 更新</span>
+    </div>
+
+    <!-- 01 结论 -->
+    <h2 id="s1"><span class="sec">01</span>结论</h2>
+    <p>D1 的内核是 SQLite，但它不是你以为的那个 SQLite。它没有可以跨语句持有的连接，也没有 <code>BEGIN … COMMIT</code> 那种交互式事务。一次请求里要保证“全成或全不成”，只有 <code>batch()</code> 一条路。</p>
+
+    <div class="lead-card">
+      <p><strong>一句话</strong>：把“先查再判断再写”改成“判断压进 SQL、所有语句一次性提交”。</p>
+      <p>这条规则会往外扩散：只要业务里出现“先查再写”，就得把查询挪到事务外面，或者用带条件的 <code>UPDATE … WHERE</code> 把判断压进语句本身。</p>
+    </div>
+
+    <!-- 02 为什么 -->
+    <h2 id="s2"><span class="sec">02</span>为什么只能 batch</h2>
+    <p>本机的 <code>better-sqlite3</code> 是同步的、独占一个文件句柄，你可以开事务、中间读一次、再决定要不要提交。D1 把这些能力收走了：每一次 <code>prepare()</code> 都是一次独立的远程调用，语句之间没有任何会话状态。</p>
+
+    <div class="compare">
+      <div class="compare-head"><span>你在本机写的</span></div>
+      <div class="compare-head b"><span>在这里必须写成的</span></div>
+      <div class="compare-row"><span class="old">db.transaction(fn)</span><span>连续执行多条语句</span></div>
+      <div class="compare-row b"><span class="new">db.batch([s1, s2, s3])</span><span>一次提交，任一条失败整批回滚</span></div>
+      <div class="compare-row"><span class="old">BEGIN → 读 → 判断 → COMMIT</span><span>中途可以读到中间状态</span></div>
+      <div class="compare-row b"><span class="new">判断前置 + 条件 WHERE</span><span>没有中间状态可读</span></div>
+      <div class="compare-row"><span class="old">失败时手动 ROLLBACK</span></div>
+      <div class="compare-row b"><span class="new">batch 内部自动回滚</span></div>
+    </div>
+
+    <!-- 03 最小实现 -->
+    <h2 id="s3"><span class="sec">03</span>最小实现</h2>
+    <p>下面这段是下单的写入路径。三件事要同时成立：库存扣减不能变成负数、订单行和明细行必须一起出现、整条链路只提交一次。</p>
+
+    <figure class="code">
+      <figcaption class="code-head">
+        <span class="fname">src/repo/order.ts</span>
+        <span class="lang">TypeScript</span>
+        <span class="run">可运行示例</span>
+        <button class="copy">复制</button>
+      </figcaption>
+      <pre class="code-body" data-lang="ts" data-hl="6-14"><code>export async function createOrder(db: D1Database, input: OrderInput) {
+  const now = Date.now()
+  const orderId = crypto.randomUUID()
+
+  const statements = [
+    db
+      .prepare('UPDATE stock SET qty = qty - ? WHERE sku = ? AND qty >= ?')
+      .bind(input.qty, input.sku, input.qty),
+    db
+      .prepare('INSERT INTO orders (id, sku, qty, created_at) VALUES (?, ?, ?, ?)')
+      .bind(orderId, input.sku, input.qty, now),
+    db
+      .prepare('INSERT INTO order_items (id, order_id, sku, qty) VALUES (?, ?, ?, ?)')
+      .bind(crypto.randomUUID(), orderId, input.sku, input.qty),
+  ]
+
+  const results = await db.batch(statements)
+
+  // 第一条是条件更新：改到 0 行说明库存不够，整批已经回滚
+  if (results[0].meta.changes === 0) {
+    throw new OrderError('INSUFFICIENT_STOCK')
+  }
+
+  return { id: orderId, createdAt: now }
+}</code></pre>
+    </figure>
+
+    <p>注意 <code>results[0].meta.changes</code>：它返回的是真实行数，不是布尔值。条件更新改到 0 行时 <code>batch</code> 并不会报错，所以库存不足这个分支必须自己判断。</p>
+
+    <!-- 04 演示 -->
+    <h2 id="s4"><span class="sec">04</span>现场演示</h2>
+    <p>点两次：一次正常下单，一次勾选“注入失败”，看写入行数怎么变。数据只存在你自己的浏览器里，刷新不丢、点“重置沙盒”清空。</p>
+
+    <section class="demo">
+      <div class="demo-head">
+        <span class="dot"></span>
+        <span>demo / b03-d1-batch</span>
+        <span class="live">local · 无后端</span>
+      </div>
+      <div class="demo-body">
+        <div class="form">
+          <div class="field">
+            <label for="sku">商品</label>
+            <select id="sku">
+              <option value="CR-1001 琥珀色滤芯">CR-1001 琥珀色滤芯</option>
+              <option value="CR-2007 蜂窝底座">CR-2007 蜂窝底座</option>
+              <option value="CR-3010 导热垫片">CR-3010 导热垫片</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qty">数量</label>
+            <input type="number" id="qty" value="2" min="1" max="9">
+          </div>
+          <button class="submit" id="submitBtn">提交订单</button>
+        </div>
+        <div class="form-foot">
+          <label class="toggle"><input type="checkbox" id="injectFail"><span>注入第 2 条语句失败</span></label>
+          <button class="ghost" id="resetBtn">重置沙盒</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="k">今日写入行数</span><span class="v" id="statWrites">0<small>/ 100,000</small></span></div>
+          <div class="stat"><span class="k">还可下单</span><span class="v" id="statLeft">50,000<small>单</small></span></div>
+          <div class="stat"><span class="k">沙盒订单</span><span class="v" id="statOrders">0<small>条</small></span></div>
+        </div>
+
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="bar-label"><span id="barLeft">已用 0%</span><span>D1 Free · 100k rows written / day</span></div>
+
+        <table class="orders">
+          <thead>
+            <tr><th>订单号</th><th>商品</th><th>数量</th><th>写入</th><th>时间</th></tr>
+          </thead>
+          <tbody id="orderBody">
+            <tr class="empty"><td colspan="5">还没有记录，点一次“提交订单”试试</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p>表结构放在同一份迁移里，<code>orders</code> 与 <code>order_items</code> 的主键都用字符串 UUID，避免自增主键在批量写入时产生依赖。</p>
+
+    <figure class="code">
+      <figcaption class="code-head">
+        <span class="fname">db/schema.sql</span>
+        <span class="lang">SQL</span>
+        <button class="copy">复制</button>
+      </figcaption>
+      <pre class="code-body" data-lang="sql"><code>CREATE TABLE stock (
+  sku   TEXT PRIMARY KEY,
+  qty   INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE orders (
+  id         TEXT PRIMARY KEY,
+  sku        TEXT NOT NULL,
+  qty        INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE order_items (
+  id       TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL REFERENCES orders(id),
+  sku      TEXT NOT NULL,
+  qty      INTEGER NOT NULL
+);
+
+CREATE INDEX idx_orders_created ON orders (created_at DESC);</code></pre>
+    </figure>
+
+    <!-- 05 代价 -->
+    <h2 id="s5"><span class="sec">05</span>代价与配额</h2>
+    <p>讲完怎么写，得讲要花多少。每次“能跑”背后都有一笔额度账，这一节把它算清楚。</p>
+
+    <div class="quota">
+      <div class="t"><span>配额</span><span>一次下单的账</span></div>
+      <p>一次下单写 2 行（<code>orders</code> 一条、<code>order_items</code> 一条；库存更新按扫描行计）。免费额度每天 10 万行写入，等于 <strong>5 万单/天</strong>。</p>
+      <div class="quota-grid">
+        <div class="quota-cell"><span class="k">单次写入</span><span class="v">2 行</span></div>
+        <div class="quota-cell"><span class="k">每日上限</span><span class="v">100,000 行</span></div>
+        <div class="quota-cell"><span class="k">折合订单</span><span class="v">50,000 单</span></div>
+      </div>
+    </div>
+
+    <div class="pit">
+      <div class="t"><span>坑</span><span>本地通过 ≠ 线上通过</span></div>
+      <p>本地 <code>wrangler dev</code> 里 <code>BEGIN</code> 是能跑通的，因为本地跑的是真 SQLite 文件。部署上去第一次调用就报 <code>D1_ERROR: cannot start a transaction within a transaction</code>。别拿本地通过当验收。</p>
+    </div>
+
+    <p>文档站和演示站共用这个池子，所以演示库必须每天清一次，否则数据越积越多，连读取都会开始扣额度。</p>
+
+    <!-- 06 下一步 -->
+    <h2 id="s6"><span class="sec">06</span>下一步</h2>
+    <p>写入跑通之后，读的那一侧才是真正花钱的地方：<code>rows read</code> 按扫描行计费，<code>OFFSET</code> 分页会把整张表扫一遍。下一篇换成 keyset 分页，同一个接口能把额度消耗压下一个数量级。</p>
+
+    <p class="footnote">这一页是 CloudRein 的版式样张：文字、代码、演示、配额卡按固定顺序排列，所有章节都照这个骨架写。点右上角“Markdown 源文件”可以看到它对应的原始 md。</p>
+
+    <nav class="pager">
+      <a href="#" class="prev">
+        <span class="dir">← 上一节</span>
+        <span class="ttl">迁移与回滚</span>
+      </a>
+      <a href="#" class="next">
+        <span class="dir">下一节 →</span>
+        <span class="ttl">分页与扫描行</span>
+      </a>
+    </nav>
+  </main>
+
+  <!-- ===== 右侧目录 ===== -->
+  <aside class="toc">
+    <p class="toc-title">本页</p>
+    <a href="#s1" class="on">结论</a>
+    <a href="#s2">为什么只能 batch</a>
+    <a href="#s3">最小实现</a>
+    <a href="#s4">现场演示</a>
+    <a href="#s5">代价与配额</a>
+    <a href="#s6">下一步</a>
+    <p class="toc-title" style="margin-top:22px">示例</p>
+    <a href="#" class="sub">examples/b03-d1-batch</a>
+    <a href="#" class="sub">db/schema.sql</a>
+  </aside>
+</div>
+
+<!-- ===== Markdown 抽屉 ===== -->
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <span class="t">Markdown 源文件</span>
+    <span class="p">content/cloudrein/b03-d1-batch.md</span>
+    <button class="x" id="drawerClose">✕</button>
+  </div>
+  <p class="md-hint">这一页就是由下面这份 md 渲染出来的，容器语法在正文里都能看到。</p>
+  <pre class="md-view" id="mdView"></pre>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== 原始 Markdown（不参与渲染，供抽屉展示） ===== -->
+<script type="text/markdown" id="md-source">
+---
+title: 让 Worker 读一次 D1
+summary: 从建库到一次批量写入，把“没有交互式事务”这件事讲成能照着做的步骤。
+order: 3
+updated: 2026-12-08
+tags: [数据层, D1, 配额]
+demo: b03-d1-batch
+---
+
+## 结论
+
+D1 的内核是 SQLite，但它不是你以为的那个 SQLite。它没有可以跨语句
+持有的连接，也没有 `BEGIN … COMMIT` 那种交互式事务。一次请求里要保证
+“全成或全不成”，只有 `batch()` 一条路。
+
+:::lead
+一句话：把“先查再判断再写”改成“判断压进 SQL、所有语句一次性提交”。
+:::
+
+## 为什么只能 batch
+
+本机的 `better-sqlite3` 是同步的、独占一个文件句柄，你可以开事务、
+中间读一次、再决定要不要提交。D1 把这些能力收走了：每一次 `prepare()`
+都是一次独立的远程调用，语句之间没有任何会话状态。
+
+:::compare
+| 你在本机写的 | 在这里必须写成的 |
+| --- | --- |
+| `db.transaction(fn)` 里连续执行多条 | 先把所有语句 `prepare()` 好，一次 `batch()` 提交 |
+| `BEGIN` → 读 → 判断 → `COMMIT` | 判断逻辑放到语句之前，用一次 `batch()` 收尾 |
+| 失败时手动 `ROLLBACK` | `batch()` 内部任一条失败，整批自动回滚 |
+:::
+
+## 最小实现
+
+下面这段是下单的写入路径。三件事要同时成立：库存扣减不能变成负数、
+订单行和明细行必须一起出现、整条链路只提交一次。
+
+```ts title="src/repo/order.ts" {6-14} example=examples/b03-d1-batch
+export async function createOrder(db: D1Database, input: OrderInput) {
+  const now = Date.now()
+  const orderId = crypto.randomUUID()
+
+  const statements = [
+    db
+      .prepare('UPDATE stock SET qty = qty - ? WHERE sku = ? AND qty >= ?')
+      .bind(input.qty, input.sku, input.qty),
+    db
+      .prepare('INSERT INTO orders (id, sku, qty, created_at) VALUES (?, ?, ?, ?)')
+      .bind(orderId, input.sku, input.qty, now),
+    db
+      .prepare('INSERT INTO order_items (id, order_id, sku, qty) VALUES (?, ?, ?, ?)')
+      .bind(crypto.randomUUID(), orderId, input.sku, input.qty),
+  ]
+
+  const results = await db.batch(statements)
+
+  // 第一条是条件更新：改到 0 行说明库存不够，整批已经回滚
+  if (results[0].meta.changes === 0) {
+    throw new OrderError('INSUFFICIENT_STOCK')
+  }
+
+  return { id: orderId, createdAt: now }
+}
+```
+
+注意 `results[0].meta.changes`：它返回的是真实行数，不是布尔值。条件更新
+改到 0 行时 `batch` 并不会报错，所以库存不足这个分支必须自己判断。
+
+:::demo{id="b03-d1-batch" caption="点两次：一次正常下单，一次注入失败，看写入行数怎么变"}
+:::
+
+表结构放在同一份迁移里，`orders` 与 `order_items` 的主键都用字符串
+UUID，避免自增主键在批量写入时产生依赖。
+
+```sql title="db/schema.sql" example=examples/b03-d1-batch
+CREATE TABLE stock (
+  sku   TEXT PRIMARY KEY,
+  qty   INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE orders (
+  id         TEXT PRIMARY KEY,
+  sku        TEXT NOT NULL,
+  qty        INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE order_items (
+  id       TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL REFERENCES orders(id),
+  sku      TEXT NOT NULL,
+  qty      INTEGER NOT NULL
+);
+
+CREATE INDEX idx_orders_created ON orders (created_at DESC);
+```
+
+:::quota
+一次下单写 2 行（orders 一条、order_items 一条；库存更新按扫描行计）。
+免费额度每天 10 万行写入，等于 5 万单/天。文档站和演示站共用这个池子，
+所以演示库必须每天清一次。
+:::
+
+:::pit
+本地 `wrangler dev` 里 `BEGIN` 是能跑通的，因为本地跑的是真 SQLite 文件。
+部署上去第一次调用就报 `D1_ERROR: cannot start a transaction within a
+transaction`。别拿本地通过当验收。
+:::
+
+## 下一步
+
+写入跑通之后，读的那一侧才是真正花钱的地方：`rows read` 按扫描行计费，
+`OFFSET` 分页会把整张表扫一遍。下一篇换成 keyset 分页，同一个接口能把
+额度消耗压下一个数量级。
+</script>
+
+<script>
+/* ===== 代码高亮：按行处理，避免跨行 token ===== */
+(function () {
+  var KW = {
+    ts: 'const|let|var|async|await|return|if|else|throw|new|import|export|from|type|interface|function|for|of|try|catch|while|class|extends|as|in|typeof|null|undefined|true|false',
+    sql: 'CREATE|TABLE|TEXT|INTEGER|NOT|NULL|PRIMARY|KEY|DEFAULT|REFERENCES|INDEX|ON|DESC|ASC|SELECT|INSERT|UPDATE|DELETE|FROM|WHERE|VALUES|INTO|SET'
+  };
+  var TOKEN = {
+    ts: /(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Z][A-Za-z0-9_]*\b)/g,
+    sql: /(--.*$)|('(?:[^'\\]|\\.)*')|(\b\d+\b)|(\b[A-Z][A-Za-z0-9_]*\b)/g
+  };
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function paint(line, lang) {
+    var kw = new RegExp('\\b(?:' + KW[lang] + ')\\b', lang === 'sql' ? 'gi' : 'g');
+    var re = TOKEN[lang] || TOKEN.ts;
+    var out = '';
+    var last = 0;
+    var m;
+    re.lastIndex = 0;
+    while ((m = re.exec(line)) !== null) {
+      out += esc(line.slice(last, m.index));
+      var text = esc(m[0]);
+      if (m[1]) out += '<span class="tk-c">' + text + '</span>';
+      else if (m[2]) out += '<span class="tk-s">' + text + '</span>';
+      else if (m[3]) out += '<span class="tk-n">' + text + '</span>';
+      else if (kw.test(m[0])) { kw.lastIndex = 0; out += '<span class="tk-k">' + text + '</span>'; }
+      else out += '<span class="tk-t">' + text + '</span>';
+      last = m.index + m[0].length;
+    }
+    out += esc(line.slice(last));
+    return out;
+  }
+
+  function build(pre) {
+    var lang = pre.getAttribute('data-lang') || 'ts';
+    var hl = (pre.getAttribute('data-hl') || '').split(',').filter(Boolean).map(function (s) {
+      var p = s.split('-').map(Number);
+      return p.length > 1 ? [p[0], p[1]] : [p[0], p[0]];
+    });
+    var raw = pre.textContent.replace(/\s+$/, '');
+    var lines = raw.split('\n');
+    var html = '';
+    for (var i = 0; i < lines.length; i++) {
+      var n = i + 1;
+      var on = hl.some(function (r) { return n >= r[0] && n <= r[1]; });
+      html += '<div class="line' + (on ? ' hl' : '') + '">' +
+              '<span class="no">' + n + '</span>' +
+              '<span class="src">' + (paint(lines[i], lang) || '&nbsp;') + '</span></div>';
+    }
+    pre.innerHTML = html;
+    pre.setAttribute('data-raw', raw);
+  }
+
+  document.querySelectorAll('pre.code-body').forEach(build);
+
+  /* 复制 */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy');
+    if (!btn) return;
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.getAttribute('data-raw') || pre.textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      var old = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    });
+  });
+})();
+
+/* ===== 演示：批量写入的原子性 ===== */
+(function () {
+  var DAILY = 100000;
+  var PER_ORDER = 2;
+  var KEY = 'cr.b03.orders';
+  var orders = [];
+  try { orders = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { orders = []; }
+
+  var el = {
+    sku: document.getElementById('sku'),
+    qty: document.getElementById('qty'),
+    fail: document.getElementById('injectFail'),
+    submit: document.getElementById('submitBtn'),
+    reset: document.getElementById('resetBtn'),
+    writes: document.getElementById('statWrites'),
+    left: document.getElementById('statLeft'),
+    count: document.getElementById('statOrders'),
+    fill: document.getElementById('barFill'),
+    barLeft: document.getElementById('barLeft'),
+    body: document.getElementById('orderBody'),
+    toast: document.getElementById('toast')
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmt(ts) {
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function shortId() {
+    return 'ord_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function render() {
+    var writes = orders.length * PER_ORDER;
+    var left = Math.max(0, Math.floor((DAILY - writes) / PER_ORDER));
+    el.writes.innerHTML = writes.toLocaleString() + '<small>/ 100,000</small>';
+    el.left.innerHTML = left.toLocaleString() + '<small>单</small>';
+    el.count.innerHTML = orders.length + '<small>条</small>';
+    var pct = Math.min(100, writes / DAILY * 100);
+    el.fill.style.width = (pct < 0.6 && pct > 0 ? 0.6 : pct) + '%';
+    el.barLeft.textContent = '已用 ' + (pct < 0.01 ? '0.00' : pct.toFixed(2)) + '%';
+
+    if (!orders.length) {
+      el.body.innerHTML = '<tr class="empty"><td colspan="5">还没有记录，点一次“提交订单”试试</td></tr>';
+      return;
+    }
+    var rows = '';
+    orders.slice(0, 5).forEach(function (o) {
+      rows += '<tr>' +
+        '<td>' + esc(o.id) + '</td>' +
+        '<td class="name">' + esc(o.sku) + '</td>' +
+        '<td>' + o.qty + '</td>' +
+        '<td>' + PER_ORDER + '</td>' +
+        '<td>' + fmt(o.at) + '</td>' +
+      '</tr>';
+    });
+    el.body.innerHTML = rows;
+  }
+
+  var timer = null;
+  function toast(msg, isErr) {
+    el.toast.textContent = msg;
+    el.toast.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(timer);
+    timer = setTimeout(function () { el.toast.className = 'toast' + (isErr ? ' err' : ''); }, 2400);
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(orders.slice(0, 20))); } catch (e) {}
+  }
+
+  el.submit.addEventListener('click', function () {
+    var sku = el.sku.value;
+    var qty = parseInt(el.qty.value, 10);
+    if (!sku || !qty || qty < 1) { toast('数量至少为 1', true); return; }
+
+    el.submit.disabled = true;
+    el.submit.textContent = '写入中…';
+
+    setTimeout(function () {
+      if (el.fail.checked) {
+        toast('第 2 条语句失败，整批回滚，写入 0 行', true);
+      } else {
+        orders.unshift({ id: shortId(), sku: sku, qty: qty, at: Date.now() });
+        orders = orders.slice(0, 20);
+        save();
+        render();
+        toast('batch 提交成功 · 已写入 ' + PER_ORDER + ' 行');
+      }
+      el.submit.disabled = false;
+      el.submit.textContent = '提交订单';
+    }, 420);
+  });
+
+  el.reset.addEventListener('click', function () {
+    orders = [];
+    save();
+    render();
+    toast('沙盒已重置，写入行数归零');
+  });
+
+  render();
+})();
+
+/* ===== Markdown 抽屉 ===== */
+(function () {
+  var src = document.getElementById('md-source').textContent.trim();
+  var view = document.getElementById('mdView');
+  var drawer = document.getElementById('drawer');
+  var mask = document.getElementById('mask');
+
+  var lines = src.split('\n');
+  var html = '';
+  for (var i = 0; i < lines.length; i++) {
+    var t = lines[i]
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;') || '&nbsp;';
+    html += '<div class="ln"><span class="n">' + (i + 1) + '</span><span class="c">' + t + '</span></div>';
+  }
+  view.innerHTML = html;
+
+  function open() { drawer.classList.add('open'); mask.classList.add('show'); }
+  function close() { drawer.classList.remove('open'); mask.classList.remove('show'); }
+
+  document.getElementById('mdBtn').addEventListener('click', open);
+  document.getElementById('drawerClose').addEventListener('click', close);
+  mask.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+
+/* ===== 主题 ===== */
+(function () {
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('cr.theme'); } catch (e) {}
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('cr.theme', next); } catch (e) {}
+  });
+})();
+
+/* ===== 目录高亮 ===== */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#s"]'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+
+  function sync() {
+    var idx = 0;
+    var y = window.scrollY + 120;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i] && sections[i].offsetTop <= y) idx = i;
+    }
+    links.forEach(function (a, i) { a.classList.toggle('on', i === idx); });
+  }
+
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>library · 标识与图标规范</title>
+<style>
+:root{
+  --bg:#fff;--panel:#fff;--soft:#f6f7f9;--line:#e6e8ec;--line-2:#d8dce2;
+  --tx:#1a1d21;--tx-2:#4c545e;--tx-3:#7c848f;
+  --accent:#3b5bdb;--accent-2:#eef1fd;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0e1116;--panel:#131820;--soft:#171d26;--line:#232b36;--line-2:#2f3945;
+  --tx:#e7ebf0;--tx-2:#aab3c0;--tx-3:#79838f;
+  --accent:#8ea6ff;--accent-2:#1a2136;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;height:56px;padding:0 24px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .name{font-weight:650;font-size:15px;letter-spacing:-.01em}
+header .tag{margin-left:6px;font-size:11px;color:var(--tx-3);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:var(--mono)}
+header .sp{margin-left:auto}
+button{font-family:inherit;font-size:13px;height:30px;padding:0 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--tx-2);cursor:pointer}
+button:hover{color:var(--tx);border-color:var(--line-2)}
+main{max-width:1080px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--tx-2);margin:0 0 26px}
+h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-3);margin:38px 0 12px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.pad{padding:18px}
+.mono{font-family:var(--mono)}
+
+/* 主标识 */
+.brand{display:flex;align-items:center;gap:14px;padding:24px}
+.brand .word{font-size:22px;font-weight:650;letter-spacing:-.02em}
+.brand .sub{font-size:12px;color:var(--tx-3);margin-top:1px}
+.lockup{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:650}
+
+/* 尺寸阶梯 */
+.sizes{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;padding:22px}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sizes figcaption{font-size:10.5px;color:var(--tx-3);font-family:var(--mono)}
+
+/* 明暗对照 */
+.panel{display:flex;align-items:center;justify-content:space-around;gap:12px;padding:26px;border-radius:10px}
+.panel.light{background:#f5f6f8;border:1px solid #e6e8ec}
+.panel.dark{background:#12161c;border:1px solid #232b36}
+.panel .row{display:flex;align-items:center;gap:18px}
+.panel.light .ico{color:#3b5bdb}
+.panel.dark .ico{color:#8ea6ff}
+
+/* 应用图标 */
+.apps{display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:24px}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px}
+.app .lbl{font-size:10.5px;color:var(--tx-3);font-family:var(--mono)}
+.mask{width:132px;height:132px;border-radius:50%;overflow:hidden;position:relative}
+.mask .ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.45);z-index:2}
+
+/* 主屏模拟 */
+.phone{width:280px;border-radius:26px;background:#0b0e13;padding:16px;border:1px solid #222a35;margin:0 auto}
+.phone .top{height:22px;display:flex;align-items:center;justify-content:center;color:#5b6674;font-size:10px;font-family:var(--mono)}
+.phone .apps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;margin-top:12px}
+.phone .a{display:flex;flex-direction:column;align-items:center;gap:5px}
+.phone .a .sq{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;background:#1b2029}
+.phone .a .nm{font-size:9.5px;color:#aab3c0;transform:scale(.95)}
+.phone .dock{margin-top:18px;padding:8px;border-radius:18px;background:#171c24;display:flex;justify-content:space-around}
+.phone .dock .sq{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#222833}
+
+/* 标签页模拟 */
+.tabs{display:flex;align-items:flex-end;gap:4px;padding:10px 12px 0;background:var(--soft);border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:0}
+.tab{display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:7px 7px 0 0;background:var(--panel);border:1px solid var(--line);border-bottom:1px solid var(--panel);font-size:11.5px;color:var(--tx-2);margin-bottom:-1px}
+.tab.idle{background:transparent;border-color:transparent;color:var(--tx-3)}
+.tabbar{height:34px;border:1px solid var(--line);border-radius:0 10px 10px 10px;background:var(--panel)}
+
+/* 网格 */
+.gridbox{position:relative;width:220px;height:220px;margin:0 auto;background:
+  linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/22px 22px,
+  linear-gradient(to bottom,var(--line) 1px,transparent 1px) 0 0/22px 22px;
+  border:1px solid var(--line-2);border-radius:6px;display:grid;place-items:center}
+.gridbox .safe{position:absolute;inset:22px;border:1px dashed var(--accent);border-radius:50%;opacity:.5}
+.gridbox svg{position:relative;z-index:1}
+
+/* 规范列表 */
+ul.spec{margin:0;padding:0;list-style:none}
+ul.spec li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--tx-2)}
+ul.spec li:last-child{border-bottom:0}
+ul.spec b{color:var(--tx);font-weight:600;flex:none;width:92px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx-2);font-family:var(--mono)}
+.sw i{width:26px;height:26px;border-radius:7px;border:1px solid rgba(0,0,0,.08);display:block}
+.note{font-size:12.5px;color:var(--tx-3);margin-top:10px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="shelf" viewBox="0 0 24 24">
+    <rect x="6.2" y="8.8" width="3.2" height="8.2" rx="0.7"/>
+    <rect x="10.4" y="7.4" width="3.2" height="9.6" rx="0.7"/>
+    <rect x="14.6" y="9.6" width="3.2" height="7.4" rx="0.7"/>
+    <rect x="4.6" y="16.9" width="14.8" height="2" rx="1"/>
+  </symbol>
+</svg>
+
+<header>
+  <svg width="20" height="20" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg>
+  <span class="name">library</span>
+  <span class="tag">标识规范 v1</span>
+  <span class="sp"></span>
+  <button id="theme">切换主题</button>
+</header>
+
+<main>
+  <h1>library 的标识与图标</h1>
+  <p class="lede">三根书脊 + 一道书架底线。不画书页、不用字母，是因为它要能缩到 16px 还认得出来。</p>
+
+  <!-- 主标识 -->
+  <div class="card brand">
+    <svg width="44" height="44" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg>
+    <div>
+      <div class="word">library</div>
+      <div class="sub">书架上的每一个项目，都在同一个域名之下</div>
+    </div>
+  </div>
+
+  <!-- 尺寸 -->
+  <h2>尺寸阶梯</h2>
+  <div class="card sizes">
+    <figure><svg width="16" height="16" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><figcaption>16</figcaption></figure>
+    <figure><svg width="20" height="20" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><figcaption>20</figcaption></figure>
+    <figure><svg width="24" height="24" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><figcaption>24</figcaption></figure>
+    <figure><svg width="32" height="32" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><figcaption>32</figcaption></figure>
+    <figure><svg width="48" height="48" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><figcaption>48</figcaption></figure>
+    <figure><svg width="72" height="72" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><figcaption>72</figcaption></figure>
+    <figure><svg width="104" height="104" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><figcaption>104</figcaption></figure>
+  </div>
+
+  <!-- 明暗 -->
+  <h2>明暗两版</h2>
+  <div class="grid g2">
+    <div class="panel light">
+      <div class="row">
+        <svg class="ico" width="28" height="28" fill="currentColor"><use href="#shelf"/></svg>
+        <svg class="ico" width="20" height="20" fill="currentColor"><use href="#shelf"/></svg>
+        <svg class="ico" width="16" height="16" fill="currentColor"><use href="#shelf"/></svg>
+      </div>
+      <span class="mono" style="font-size:11px;color:#7c848f">#3b5bdb</span>
+    </div>
+    <div class="panel dark">
+      <div class="row">
+        <svg class="ico" width="28" height="28" fill="currentColor"><use href="#shelf"/></svg>
+        <svg class="ico" width="20" height="20" fill="currentColor"><use href="#shelf"/></svg>
+        <svg class="ico" width="16" height="16" fill="currentColor"><use href="#shelf"/></svg>
+      </div>
+      <span class="mono" style="font-size:11px;color:#79838f">#8ea6ff</span>
+    </div>
+  </div>
+  <p class="note">深色模式不是把颜色调亮就完事：底色变深后，纯蓝对比度不够，要往浅蓝推一档才清楚。</p>
+
+  <!-- 应用图标 -->
+  <h2>应用图标</h2>
+  <div class="card apps">
+    <div class="app">
+      <svg width="112" height="112" viewBox="0 0 512 512">
+        <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a68e0"/><stop offset="1" stop-color="#334fc9"/></linearGradient></defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <g fill="#fff" transform="translate(96 88) scale(13.3333)">
+          <rect x="6.2" y="8.8" width="3.2" height="8.2" rx="0.7"/>
+          <rect x="10.4" y="7.4" width="3.2" height="9.6" rx="0.7"/>
+          <rect x="14.6" y="9.6" width="3.2" height="7.4" rx="0.7"/>
+          <rect x="4.6" y="16.9" width="14.8" height="2" rx="1"/>
+        </g>
+      </svg>
+      <span class="lbl">app-icon · 512</span>
+    </div>
+    <div class="app">
+      <div class="mask">
+        <svg width="132" height="132" viewBox="0 0 512 512">
+          <rect width="512" height="512" fill="#3b5bdb"/>
+          <g fill="#fff" transform="translate(128 120) scale(10.6667)">
+            <rect x="6.2" y="8.8" width="3.2" height="8.2" rx="0.7"/>
+            <rect x="10.4" y="7.4" width="3.2" height="9.6" rx="0.7"/>
+            <rect x="14.6" y="9.6" width="3.2" height="7.4" rx="0.7"/>
+            <rect x="4.6" y="16.9" width="14.8" height="2" rx="1"/>
+          </g>
+        </svg>
+        <span class="ring"></span>
+      </div>
+      <span class="lbl">maskable · 圆形安全区</span>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <ul class="spec">
+        <li><b>圆角</b><span>112 / 512，约 22%，接近系统桌面图标的比例</span></li>
+        <li><b>安全区</b><span>maskable 版把符号收进中心 50%，被裁成圆形也不掉书</span></li>
+        <li><b>底色</b><span>自上而下的微渐变，纯色在深色桌面上会显得发闷</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 主屏 -->
+  <h2>主屏上的样子</h2>
+  <div class="card" style="padding:26px">
+    <div class="phone">
+      <div class="top">9:41</div>
+      <div class="apps-grid">
+        <div class="a"><div class="sq"><svg width="26" height="26" style="color:#8ea6ff;fill:currentColor"><use href="#shelf"/></svg></div><span class="nm">library</span></div>
+        <div class="a"><div class="sq"></div><span class="nm">占位</span></div>
+        <div class="a"><div class="sq"></div><span class="nm">占位</span></div>
+        <div class="a"><div class="sq"></div><span class="nm">占位</span></div>
+        <div class="a"><div class="sq"></div><span class="nm">占位</span></div>
+        <div class="a"><div class="sq"></div><span class="nm">占位</span></div>
+        <div class="a"><div class="sq"></div><span class="nm">占位</span></div>
+        <div class="a"><div class="sq"></div><span class="nm">占位</span></div>
+      </div>
+      <div class="dock">
+        <div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      </div>
+    </div>
+    <p class="note" style="text-align:center">浅色描边在深色桌面上会糊，所以主屏用的是深底 + 浅蓝符号。</p>
+  </div>
+
+  <!-- 标签页 -->
+  <h2>浏览器标签</h2>
+  <div class="card" style="padding:18px 18px 0">
+    <div class="tabs">
+      <div class="tab idle"><span>新建标签页</span></div>
+      <div class="tab"><svg width="13" height="13" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg><span>library</span></div>
+      <div class="tab idle"><span>CloudShelf · 数据存取</span></div>
+    </div>
+    <div class="tabbar"></div>
+  </div>
+  <p class="note">16px 是生死线：三道书脊之间留了 1 个单位空隙，缩到这个尺寸还分得开。</p>
+
+  <!-- 构造 -->
+  <h2>构造与规范</h2>
+  <div class="grid g2">
+    <div class="card pad">
+      <div class="gridbox">
+        <span class="safe"></span>
+        <svg width="150" height="150" style="color:var(--accent);fill:currentColor"><use href="#shelf"/></svg>
+      </div>
+      <p class="note" style="text-align:center">24 × 24 网格；虚线为 maskable 安全区</p>
+    </div>
+    <div class="card pad">
+      <ul class="spec">
+        <li><b>最小尺寸</b><span>16px，再小改用纯色块</span></li>
+        <li><b>留白</b><span>四周至少留 4.6 个单位，不贴边</span></li>
+        <li><b>单色</b><span>只用一种颜色，不做双色、不加投影</span></li>
+        <li><b>禁止</b><span>拉伸、旋转、描边、加字、放进圆形外的容器</span></li>
+      </ul>
+      <div class="swatches" style="margin-top:14px">
+        <span class="sw"><i style="background:#3b5bdb"></i>#3b5bdb</span>
+        <span class="sw"><i style="background:#8ea6ff"></i>#8ea6ff</span>
+        <span class="sw"><i style="background:#334fc9"></i>#334fc9</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>落地清单</h2>
+  <div class="card pad">
+    <ul class="spec">
+      <li><b>favicon</b><span class="mono">/favicon.svg</span></li>
+      <li><b>apple-touch</b><span class="mono">/apple-touch-icon.png · 180×180</span></li>
+      <li><b>PWA</b><span class="mono">/icon-192.png、/icon-512.png、/icon-maskable-512.png</span></li>
+      <li><b>manifest</b><span class="mono">name: library · theme_color: #3b5bdb</span></li>
+    </ul>
+    <p class="note">PNG 由 SVG 导出：先 `sharp` 转三档，再放进 `public/`；仓库里只留 SVG 作为唯一源文件。</p>
+  </div>
+</main>
+
+<script>
+document.getElementById('theme').addEventListener('click', function () {
+  var root = document.documentElement;
+  root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+</script>
+</body>
+</html>
