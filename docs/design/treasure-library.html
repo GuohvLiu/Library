@@ -30,15 +30,19 @@
         --lib-color-warn-line: #f0dcc0;
 
         --lib-font-sans:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-          sans-serif;
-        --lib-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --lib-font-mono:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Menlo,
+          monospace;
 
         --lib-radius-sm: 8px;
         --lib-radius-md: 12px;
         --lib-radius-lg: 16px;
 
-        --lib-shadow-card: 0 1px 2px rgba(20, 23, 28, 0.04), 0 8px 24px -12px rgba(20, 23, 28, 0.12);
+        --lib-shadow-card:
+          0 1px 2px rgba(20, 23, 28, 0.04),
+          0 8px 24px -12px rgba(20, 23, 28, 0.12);
         --lib-content-width: 1200px;
         --lib-header-height: 60px;
       }
@@ -66,7 +70,8 @@
         --lib-color-warn-soft: #241d12;
         --lib-color-warn-line: #3d3220;
 
-        --lib-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+        --lib-shadow-card:
+          0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
       }
 
       /* ===== 基础 ===== */
@@ -121,7 +126,11 @@
         height: var(--lib-header-height);
         padding-inline: 28px;
         border-bottom: 1px solid var(--lib-color-line);
-        background-color: color-mix(in srgb, var(--lib-color-bg) 86%, transparent);
+        background-color: color-mix(
+          in srgb,
+          var(--lib-color-bg) 86%,
+          transparent
+        );
         backdrop-filter: saturate(1.6) blur(14px);
       }
 
@@ -249,10 +258,22 @@
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background-image: radial-gradient(circle at 1px 1px, var(--lib-color-primary-line) 1px, transparent 0);
+        background-image: radial-gradient(
+          circle at 1px 1px,
+          var(--lib-color-primary-line) 1px,
+          transparent 0
+        );
         background-size: 34px 34px;
-        mask-image: radial-gradient(128% 118% at 70% 44%, #000 34%, transparent 78%);
-        -webkit-mask-image: radial-gradient(128% 118% at 70% 44%, #000 34%, transparent 78%);
+        mask-image: radial-gradient(
+          128% 118% at 70% 44%,
+          #000 34%,
+          transparent 78%
+        );
+        -webkit-mask-image: radial-gradient(
+          128% 118% at 70% 44%,
+          #000 34%,
+          transparent 78%
+        );
         opacity: 0.55;
       }
 
@@ -307,7 +328,11 @@
         padding: 0 10px 0 13px;
         border: 1px solid var(--lib-color-line);
         border-radius: 10px;
-        background-color: color-mix(in srgb, var(--lib-color-panel) 72%, transparent);
+        background-color: color-mix(
+          in srgb,
+          var(--lib-color-panel) 72%,
+          transparent
+        );
         color: var(--lib-color-text-muted);
         font-size: 13.5px;
         line-height: 1;
@@ -730,7 +755,13 @@
         padding: 16px 18px;
         border: 1px solid var(--lib-color-primary-line);
         border-radius: var(--lib-radius-md);
-        background: linear-gradient(180deg, var(--lib-color-primary-soft), transparent 78%), var(--lib-color-panel);
+        background:
+          linear-gradient(
+            180deg,
+            var(--lib-color-primary-soft),
+            transparent 78%
+          ),
+          var(--lib-color-panel);
       }
 
       .pan__head {
@@ -1000,7 +1031,13 @@
 
       <div class="header__actions">
         <button class="header__search" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          >
             <circle cx="11" cy="11" r="6.4" />
             <path d="M16 16l4 4" />
           </svg>
@@ -1008,7 +1045,12 @@
           <kbd>/</kbd>
         </button>
 
-        <button class="header__icon" id="theme" type="button" aria-label="切换主题">
+        <button
+          class="header__icon"
+          id="theme"
+          type="button"
+          aria-label="切换主题"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -1036,7 +1078,9 @@
             stroke-width="1.9"
             stroke-linecap="round"
           >
-            <path d="M4 5.5h4.2v13H4zM9.9 5.5h4.2v13H9.9zM15.8 5.5H20v13h-4.2z" />
+            <path
+              d="M4 5.5h4.2v13H4zM9.9 5.5h4.2v13H9.9zM15.8 5.5H20v13h-4.2z"
+            />
             <path d="M3 20.5h18" />
           </svg>
           <span class="footer__word">library</span>
@@ -1050,7 +1094,13 @@
           <span>托管于 Cloudflare</span>
         </p>
         <div class="footer__links">
-          <a class="footer__icon" href="https://blog.guohv.com" target="_blank" rel="noreferrer" aria-label="博客">
+          <a
+            class="footer__icon"
+            href="https://blog.guohv.com"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="博客"
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -1083,12 +1133,14 @@
     <script>
       /* ===== 假数据：分类只留作者能一眼写完的字段 ===== */
       const ICONS = {
-        terminal: '<path d="M4 6h16v12H4z"/><path d="M8 10l2.5 2L8 14M13 14h3"/>',
+        terminal:
+          '<path d="M4 6h16v12H4z"/><path d="M8 10l2.5 2L8 14M13 14h3"/>',
         disc: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/>',
         book: '<path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5Z"/><path d="M17 8h2v11.5h-9"/>',
         type: '<path d="M5 6.5V5h14v1.5M12 5v14M8.5 19h7"/>',
-        layers: '<path d="M12 4l8 4-8 4-8-4 8-4Z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
-        film: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14M15 5v14M4 10h16M4 14h16"/>'
+        layers:
+          '<path d="M12 4l8 4-8 4-8-4 8-4Z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
+        film: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14M15 5v14M4 10h16M4 14h16"/>',
       };
 
       const categories = [
@@ -1096,19 +1148,21 @@
           id: "dev",
           name: "开发工具",
           icon: "terminal",
-          summary: "编译器、运行时、命令行工具与本地环境，按平台分好，解压即用。",
+          summary:
+            "编译器、运行时、命令行工具与本地环境，按平台分好，解压即用。",
           tags: ["Windows", "便携版"],
           count: 18,
-          updated: "12.06"
+          updated: "12.06",
         },
         {
           id: "os",
           name: "系统镜像",
           icon: "disc",
-          summary: "各版本 Windows 与常用 Linux 发行版原版镜像，附校验值与安装说明。",
+          summary:
+            "各版本 Windows 与常用 Linux 发行版原版镜像，附校验值与安装说明。",
           tags: ["ISO"],
           count: 9,
-          updated: "12.02"
+          updated: "12.02",
         },
         {
           id: "books",
@@ -1117,7 +1171,7 @@
           summary: "技术书、手册与白皮书，PDF 与 EPUB 双格式，带完整目录。",
           tags: ["PDF", "EPUB"],
           count: 24,
-          updated: "12.05"
+          updated: "12.05",
         },
         {
           id: "fonts",
@@ -1126,16 +1180,17 @@
           summary: "可商用的中文与等宽字体，思源、霞鹜、JetBrains 常备几套。",
           tags: ["可商用"],
           count: 12,
-          updated: "11.28"
+          updated: "11.28",
         },
         {
           id: "design",
           name: "设计模板",
           icon: "layers",
-          summary: "图标集、UI 组件图与海报版式，Figma 与 Sketch 都能直接打开。",
+          summary:
+            "图标集、UI 组件图与海报版式，Figma 与 Sketch 都能直接打开。",
           tags: ["Figma"],
           count: 7,
-          updated: "11.20"
+          updated: "11.20",
         },
         {
           id: "media",
@@ -1144,8 +1199,8 @@
           summary: "公开课录像、会议演讲与音效素材，长期归档，不删旧版本。",
           tags: ["视频"],
           count: 5,
-          updated: "11.12"
-        }
+          updated: "11.12",
+        },
       ];
 
       const resources = [
@@ -1155,7 +1210,7 @@
           note: "解压到任意目录就能用，配置跟着目录走。",
           code: "k7fq",
           status: "active",
-          url: "https://pan.quark.cn/s/6f2b8a1c9e04"
+          url: "https://pan.quark.cn/s/6f2b8a1c9e04",
         },
         {
           id: "node",
@@ -1163,7 +1218,7 @@
           note: "Windows x64，内网装依赖不用再连外网。",
           code: "n3md",
           status: "active",
-          url: "https://pan.quark.cn/s/1a2b3c4d5e6f"
+          url: "https://pan.quark.cn/s/1a2b3c4d5e6f",
         },
         {
           id: "git",
@@ -1171,7 +1226,7 @@
           note: "含 Git Bash 与凭证管理器，装完就能拉私有仓库。",
           code: "g1tw",
           status: "active",
-          url: "https://pan.quark.cn/s/7c8d9e0f1a2b"
+          url: "https://pan.quark.cn/s/7c8d9e0f1a2b",
         },
         {
           id: "terminal",
@@ -1179,7 +1234,7 @@
           note: "多标签与分屏，配 PowerShell 7 用着顺手。",
           code: "wt9p",
           status: "active",
-          url: "https://pan.quark.cn/s/3e4f5a6b7c8d"
+          url: "https://pan.quark.cn/s/3e4f5a6b7c8d",
         },
         {
           id: "docker",
@@ -1187,7 +1242,7 @@
           note: "含 WSL2 后端安装说明，附启动失败的常见处理。",
           code: "d0ck",
           status: "dead",
-          url: "https://pan.quark.cn/s/9a8b7c6d5e4f"
+          url: "https://pan.quark.cn/s/9a8b7c6d5e4f",
         },
         {
           id: "postman",
@@ -1195,8 +1250,8 @@
           note: "绿色版，接口调试与集合导出都能用。",
           code: "pm2w",
           status: "active",
-          url: "https://pan.quark.cn/s/2f3e4d5c6b7a"
-        }
+          url: "https://pan.quark.cn/s/2f3e4d5c6b7a",
+        },
       ];
 
       const icon = (name) =>
@@ -1267,7 +1322,7 @@
 
         <section class="section">
           <div class="section__head">
-            <h2 class="section__title">珍藏图书馆</h2>
+            <h2 class="section__title">珍藏馆</h2>
             <span class="section__meta">${categories.length} 个分类 · 75 个资源</span>
           </div>
           <div class="grid">${categories.map(catCard).join("")}</div>
@@ -1285,7 +1340,7 @@
               <a class="row" href="#/r/${item.id}">
                 <span class="row__name">${item.name}</span>
                 <span class="row__cat">${categories[0].name}</span>
-              </a>`
+              </a>`,
               )
               .join("")}
           </div>
@@ -1299,7 +1354,7 @@
         return `
         <section class="section">
           <nav class="crumb">
-            <a href="#/"><span>珍藏图书馆</span></a>
+            <a href="#/"><span>珍藏馆</span></a>
             <span class="crumb__sep">/</span>
             <span class="crumb__text">${cat.name}</span>
           </nav>
@@ -1323,14 +1378,14 @@
               ${resources
                 .map(
                   (row) => `
-                <a class="side__item ${row.id === item.id ? "is-active" : ""}" href="#/r/${row.id}"><span>${row.name}</span></a>`
+                <a class="side__item ${row.id === item.id ? "is-active" : ""}" href="#/r/${row.id}"><span>${row.name}</span></a>`,
                 )
                 .join("")}
             </aside>
 
             <div>
               <nav class="crumb">
-                <a href="#/"><span>珍藏图书馆</span></a>
+                <a href="#/"><span>珍藏馆</span></a>
                 <span class="crumb__sep">/</span>
                 <a href="#/c/${cat.id}"><span>${cat.name}</span></a>
               </nav>

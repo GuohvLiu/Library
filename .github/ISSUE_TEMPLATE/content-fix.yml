@@ -1,0 +1,36 @@
+name: 内容勘误
+description: 错别字、章节归属不对、网盘链接失效、资料信息有误
+title: "[勘误] "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        开放馆的书稿和珍藏馆的资源条目都欢迎勘误。
+        链接失效会在每日体检里自动标出来，如果你想催一下，也走这个模板。
+
+  - type: input
+    id: where
+    attributes:
+      label: 问题位置
+      description: 哪本书哪一章，或哪个分类下的第几条
+      placeholder: 书写规范教程 → 00-基本写法 → 03-五个容器
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题描述
+      description: 原文怎么写的，哪里不对。错别字请直接贴那一句
+      placeholder: 原文「……」应为「……」
+    validations:
+      required: true
+
+  - type: textarea
+    id: advice
+    attributes:
+      label: 建议改法
+      description: 有把握就直接给改后的文字，没把握说明方向也行
+    validations:
+      required: false

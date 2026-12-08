@@ -104,16 +104,16 @@ export const text = {
   },
 
   treasure: {
-    name: "珍藏图书馆",
+    name: "珍藏馆",
     empty: "这一类还没收东西，过几天再来。",
-    back: "回珍藏图书馆",
+    back: "回珍藏馆",
     error: {
       category: "分类读取失败",
       resource: "资源读取失败"
     },
     title: {
-      missingCategory: `没有这个分类 · 珍藏图书馆`,
-      missingResource: `没有这份资源 · 珍藏图书馆`
+      missingCategory: `没有这个分类 · 珍藏馆`,
+      missingResource: `没有这份资源 · 珍藏馆`
     }
   },
 
@@ -150,7 +150,7 @@ export const text = {
       treasure: "资源"
     },
     path: {
-      open: (volume: string, level: string) => `${volume} · 难度 ${level}`,
+      open: (volume: string) => volume,
       treasure: "夸克网盘 · 站外链接"
     }
   },

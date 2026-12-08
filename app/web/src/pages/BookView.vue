@@ -30,7 +30,6 @@
               <RouterLink class="volume__link" :to="`/${book.id}/${volume.order}/${chapter.order}`">
                 <span class="volume__order">{{ chapter.order }}</span>
                 <span class="volume__name">{{ chapter.title }}</span>
-                <span class="volume__level">{{ chapter.level }}</span>
               </RouterLink>
             </li>
           </ul>
@@ -198,13 +197,6 @@ onMounted(async () => {
 
 .volume__name {
   color: var(--lib-color-text);
-}
-
-.volume__level {
-  flex: none;
-  margin-left: auto;
-  color: var(--lib-color-text-muted);
-  font-size: 11px;
 }
 
 .book__back {

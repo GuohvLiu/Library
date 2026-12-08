@@ -85,7 +85,6 @@ async function renderChapter(file) {
 
   return {
     title: requireField(file, data, "title"),
-    level: requireField(file, data, "level"),
     summary: requireField(file, data, "summary"),
     updated: toDateText(data.updated),
     html: md.render(content)
@@ -152,7 +151,6 @@ async function buildBook(projectId, bookDir, manifest) {
       chapters.push({
         order: chapter.order,
         title: payload.title,
-        level: payload.level,
         summary: payload.summary,
         updated: payload.updated
       });
@@ -161,7 +159,6 @@ async function buildBook(projectId, bookDir, manifest) {
         id: `${projectId}/${volume.order}/${chapter.order}`,
         scope: "open",
         title: payload.title,
-        level: payload.level,
         summary: payload.summary,
         volume: volume.title,
         href: `/${projectId}/${volume.order}/${chapter.order}`,

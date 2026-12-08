@@ -25,7 +25,7 @@ const hits = computed<SearchHit[]>(() => searchDocs(sources.value, keyword.value
 const parts = (text: string) => splitByPhrase(text, keyword.value);
 
 const pathOf = (hit: SearchHit) =>
-  hit.scope === "open" ? text.search.path.open(hit.volume, hit.level) : text.search.path.treasure;
+  hit.scope === "open" ? text.search.path.open(hit.volume) : text.search.path.treasure;
 
 const badgeOf = (hit: SearchHit) => (hit.scope === "treasure" ? text.search.badge.treasure : text.search.badge.open);
 

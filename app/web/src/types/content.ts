@@ -6,7 +6,6 @@ export type Scope = "open" | "treasure";
 export interface ChapterMeta {
   order: number;
   title: string;
-  level: string;
   summary: string;
   updated: string;
 }
@@ -31,7 +30,6 @@ export interface Book {
 
 export interface Chapter {
   title: string;
-  level: string;
   summary: string;
   updated: string;
   html: string;
@@ -113,7 +111,6 @@ interface SearchDocBase {
 
 export interface OpenSearchDoc extends SearchDocBase {
   scope: "open";
-  level: string;
   volume: string;
 }
 

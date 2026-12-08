@@ -1,0 +1,56 @@
+name: 功能异常
+description: 页面报错、按钮没反应、样式错位、数据不对
+title: "[异常] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前先刷新一次页面、换个浏览器试试，能排掉一半的缓存问题。
+        贴截图时把地址栏一起截进去，方便定位是哪一页。
+
+  - type: input
+    id: where
+    attributes:
+      label: 出现位置
+      description: 完整地址或书、章的名字，例如 /treasure/web/2 或「Web技术 → Hono 文档合集」
+      placeholder: https://library.guohv.com/...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开哪一页开始，点到哪一步出的问题
+      placeholder: |
+        1. 打开首页，切到「珍藏馆」
+        2. 进入 03-Web技术
+        3. 点第二条资源
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      description: 你觉得应该看到什么，实际又看到了什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: env
+    attributes:
+      label: 环境信息
+      description: 浏览器与版本、操作系统、屏幕宽度（窄屏问题必填）
+      placeholder: Chrome 131 / Windows 11 / 1440 宽
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充说明
+      description: 控制台报错、截图，或者你猜到的原因
+    validations:
+      required: false

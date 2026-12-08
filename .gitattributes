@@ -1,2 +1,25 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf
+
+*.md text eol=lf
+*.vue text eol=lf
+*.ts text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.less text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# 图片和字体是二进制，换行转换会把文件写坏
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# 构建产物和锁文件不进 diff 统计，审 PR 时眼睛能清静点
+dist/** linguist-generated=true
+app/web/public/content/** linguist-generated=true
+package-lock.json linguist-generated=true -diff

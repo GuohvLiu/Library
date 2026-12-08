@@ -32,7 +32,7 @@
           </template>
         </nav>
         <h1 class="chapter__title">{{ article.title }}</h1>
-        <p class="chapter__meta">{{ article.level }} · {{ article.updated }}</p>
+        <p class="chapter__meta">{{ article.updated }}</p>
         <p class="chapter__summary">{{ article.summary }}</p>
         <div ref="bodyRef" class="chapter__body md-body" v-html="article.html" @click="onBodyClick" />
 
