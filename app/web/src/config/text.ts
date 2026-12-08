@@ -178,6 +178,42 @@ export const text = {
       done: (round: number) => `第 ${round} 批：2 行写入成功`,
       submit: "写入一批",
       reset: "重置"
+    },
+    containers: {
+      title: "容器预览",
+      note: "点四个标签切换，左右两边是同一段东西的源码和页面",
+      source: "源码",
+      preview: "页面",
+      tabs: [
+        {
+          id: "lead",
+          label: "导语",
+          code: ":::lead\n这一章讲怎么把一篇文章写对。\n:::",
+          left: "这一章讲怎么把一篇文章写对。",
+          right: ""
+        },
+        {
+          id: "compare",
+          label: "对照",
+          code: ":::compare\n以前的习惯：写完再回头补标题。\n\n---\n\n这里的做法：先把标题列出来，再填正文。\n:::",
+          left: "以前的习惯：写完再回头补标题。",
+          right: "这里的做法：先把标题列出来，再填正文。"
+        },
+        {
+          id: "quota",
+          label: "配额",
+          code: ":::quota\n一章 600 到 900 字，按 5 节算，每节最多 180 字。\n:::",
+          left: "一章 600 到 900 字，按 5 节算，每节最多 180 字。",
+          right: ""
+        },
+        {
+          id: "pit",
+          label: "坑位",
+          code: ":::pit\n:::lead 写在头信息上面，构建读不到第一行的 ---。\n:::",
+          left: ":::lead 写在头信息上面，构建读不到第一行的 ---。",
+          right: ""
+        }
+      ]
     }
   }
 };
