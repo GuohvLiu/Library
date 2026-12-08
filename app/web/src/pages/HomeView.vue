@@ -1,241 +1,123 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { RouterLink } from "vue-router";
-import { loadIndex } from "../api/content";
-import KnowledgeSky from "../components/KnowledgeSky.vue";
-import ProjectCard from "../components/ProjectCard.vue";
-import { useSearch } from "../composables/useSearch";
+import { computed, ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import { loadOpenIndex } from "../api/open";
+import { loadTreasureIndex } from "../api/treasure";
+import BookCard from "../components/cards/BookCard.vue";
+import CategoryCard from "../components/cards/CategoryCard.vue";
+import HeroBlock from "../components/HeroBlock.vue";
+import SectionHead from "../components/SectionHead.vue";
+import type { OpenIndex, TreasureIndex } from "../types/content";
 import { setPageMeta } from "../utils/meta";
-import type { SiteIndex } from "../types/content";
 
-const { openSearch } = useSearch();
+const route = useRoute();
+const isTreasure = computed(() => route.path.startsWith("/treasure"));
 
-const index = ref<SiteIndex | null>(null);
+const openIndex = ref<OpenIndex | null>(null);
+const treasureIndex = ref<TreasureIndex | null>(null);
 const error = ref("");
 
-const chapterTotal = computed(() => (index.value?.projects ?? []).reduce((sum, item) => sum + item.chapters, 0));
+const chapterTotal = computed(() => (openIndex.value?.projects ?? []).reduce((sum, item) => sum + item.chapters, 0));
 
-const stats = computed(() => [
-  { value: String(index.value?.projects.length ?? 0), label: "个经验" },
-  { value: String(chapterTotal.value), label: "章成稿" },
-  { value: "12.07", label: "建站" }
-]);
+const resourceTotal = computed(() =>
+  (treasureIndex.value?.categories ?? []).reduce((sum, item) => sum + item.count, 0)
+);
+
+// 两个页签共用这一段，文案只在这里改一次
+const heroText = {
+  eyebrow: "开源 · 免登录 · 全站可读",
+  title: "Guohv 的图书馆",
+  desc: "每个经验的积累都可以书写出一本厚重的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。"
+};
+
+const stats = computed(() =>
+  isTreasure.value
+    ? [
+        { value: String(treasureIndex.value?.categories.length ?? 0), label: "个分类" },
+        { value: String(resourceTotal.value), label: "份资源" },
+        { value: "12.07", label: "建站" }
+      ]
+    : [
+        { value: String(openIndex.value?.projects.length ?? 0), label: "个经验" },
+        { value: String(chapterTotal.value), label: "章成稿" },
+        { value: "12.07", label: "建站" }
+      ]
+);
+
+const points = computed(() => (isTreasure.value ? resourceTotal.value : chapterTotal.value));
 
 const dateText = (date: string) => {
   const [, month, day] = date.split("-");
   return month && day ? `${month}.${day}` : date;
 };
 
-onMounted(async () => {
-  setPageMeta("library · Guohv 的图书馆", "Guohv 的图书馆：每个经验的积累都是文档、可跑示例和线上演示。");
+// 进哪个页签取哪棵树，取过的留在 ref 里，来回切不重复请求
+watch(
+  isTreasure,
+  async (value) => {
+    error.value = "";
 
-  try {
-    index.value = await loadIndex();
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : "内容读取失败";
-  }
-});
+    try {
+      if (value) {
+        treasureIndex.value = treasureIndex.value ?? (await loadTreasureIndex());
+        setPageMeta("珍藏图书馆 · Guohv 的图书馆", "按分类收好的一批资料，点进去拿网盘地址。");
+        return;
+      }
+
+      openIndex.value = openIndex.value ?? (await loadOpenIndex());
+      setPageMeta("library · Guohv 的图书馆", "Guohv 的图书馆：每个经验的积累都是文档、可跑示例和线上演示。");
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : "内容读取失败";
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
-  <section class="hero">
-    <div class="hero__sky">
-      <KnowledgeSky :points="chapterTotal" :from="0.5" :to="0.99" :top="0.1" :bottom="0.94" />
-    </div>
+  <HeroBlock
+    :eyebrow="heroText.eyebrow"
+    :title="heroText.title"
+    :desc="heroText.desc"
+    :stats="stats"
+    :points="points"
+  />
 
-    <div class="hero__main">
-      <span class="hero__eyebrow">开源 · 免登录 · 全站可读</span>
-      <h1 class="hero__title">Guohv 的图书馆</h1>
-      <p class="hero__desc">
-        每个经验的积累都可以书写出一本厚重的书：先讲清楚为什么这么做，再给能跑起来的代码，最后留一个线上能点的演示。
-      </p>
-      <button class="hero__search" type="button" @click="openSearch()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <circle cx="11" cy="11" r="6.4" />
-          <path d="M16 16l4 4" />
-        </svg>
-        <span>搜章节，也搜正文里的词</span>
-        <kbd>/</kbd>
-      </button>
-      <div class="hero__stats">
-        <div v-for="item in stats" :key="item.label" class="stat">
-          <span class="stat__value">{{ item.value }}</span>
-          <span class="stat__label">{{ item.label }}</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="projects" class="section">
-    <div class="section__head">
-      <h2 class="section__title">开放图书馆</h2>
-      <span class="section__meta">{{ index?.projects.length ?? 0 }} 个连载中</span>
-    </div>
+  <section v-if="isTreasure" class="section">
+    <SectionHead title="珍藏分类" :meta="`${treasureIndex?.categories.length ?? 0} 个分类`" />
     <p v-if="error" class="section__error">{{ error }}</p>
     <div v-else class="grid">
-      <ProjectCard v-for="item in index?.projects ?? []" :key="item.id" :project="item" />
+      <CategoryCard v-for="item in treasureIndex?.categories ?? []" :key="item.id" :category="item" />
     </div>
   </section>
 
-  <section class="section">
-    <div class="section__head">
-      <h2 class="section__title">最近更新</h2>
-    </div>
-    <div class="rows">
-      <RouterLink v-for="item in index?.updates ?? []" :key="item.href" class="row" :to="item.href">
-        <span class="row__date">{{ dateText(item.date) }}</span>
-        <span class="row__title">{{ item.title }}</span>
-        <span class="row__project">{{ item.project }}</span>
-      </RouterLink>
-    </div>
-  </section>
+  <template v-else>
+    <section id="projects" class="section">
+      <SectionHead title="开放图书馆" :meta="`${openIndex?.projects.length ?? 0} 个连载中`" />
+      <p v-if="error" class="section__error">{{ error }}</p>
+      <div v-else class="grid">
+        <BookCard v-for="item in openIndex?.projects ?? []" :key="item.id" :project="item" />
+      </div>
+    </section>
+
+    <section class="section">
+      <SectionHead title="最近更新" />
+      <div class="rows">
+        <RouterLink v-for="item in openIndex?.updates ?? []" :key="item.href" class="row" :to="item.href">
+          <span class="row__date">{{ dateText(item.date) }}</span>
+          <span class="row__title">{{ item.title }}</span>
+          <span class="row__project">{{ item.project }}</span>
+        </RouterLink>
+      </div>
+    </section>
+  </template>
 </template>
 
 <style scoped lang="less">
-.hero {
-  position: relative;
-  max-width: var(--lib-content-width);
-  margin: 0 auto;
-  padding: 72px 28px 44px;
-}
-
-// 星图铺满首屏，靠遮罩往文字那边淡出，边界不出现硬边
-.hero__sky {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mask-image: radial-gradient(128% 118% at 70% 44%, #000 44%, transparent 88%);
-  -webkit-mask-image: radial-gradient(128% 118% at 70% 44%, #000 44%, transparent 88%);
-}
-
-.hero__main {
-  position: relative;
-  z-index: 1;
-}
-
-.hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 10px;
-  border: 1px solid var(--lib-color-primary-line);
-  border-radius: 99px;
-  background-color: var(--lib-color-primary-soft);
-  color: var(--lib-color-primary);
-  font-size: 12px;
-
-  &::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: currentColor;
-  }
-}
-
-.hero__title {
-  max-width: 16em;
-  margin-top: 22px;
-  font-size: 44px;
-  font-weight: 680;
-  line-height: 1.14;
-  letter-spacing: -0.028em;
-}
-
-.hero__desc {
-  max-width: 34em;
-  margin-top: 14px;
-  color: var(--lib-color-text-secondary);
-  line-height: 1.75;
-}
-
-.hero__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 34px;
-  margin-top: 36px;
-}
-
-// 长得像输入框，其实是个按钮，点开走同一个搜索弹层
-.hero__search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: min(388px, 100%);
-  height: 42px;
-  margin-top: 24px;
-  padding: 0 10px 0 13px;
-  border: 1px solid var(--lib-color-line);
-  border-radius: 10px;
-  background-color: color-mix(in srgb, var(--lib-color-panel) 72%, transparent);
-  color: var(--lib-color-text-muted);
-  font-size: 13.5px;
-  line-height: 1;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-
-  &:hover {
-    border-color: var(--lib-color-primary-line);
-    box-shadow: var(--lib-shadow-card);
-  }
-
-  svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
-  }
-
-  span {
-    flex: 1;
-    text-align: left;
-  }
-
-  kbd {
-    flex: none;
-    padding: 2px 6px;
-    border: 1px solid var(--lib-color-line);
-    border-radius: 5px;
-    font-family: var(--lib-font-mono);
-    font-size: 10.5px;
-  }
-}
-
-.stat__value {
-  display: block;
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
-.stat__label {
-  display: block;
-  margin-top: 1px;
-  color: var(--lib-color-text-muted);
-  font-size: 12px;
-}
-
 .section {
   max-width: var(--lib-content-width);
   margin: 0 auto;
   padding: 0 28px 56px;
-}
-
-.section__head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.section__title {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.section__meta {
-  color: var(--lib-color-text-muted);
-  font-size: 12px;
 }
 
 .section__error {
@@ -299,32 +181,6 @@ onMounted(async () => {
 }
 
 @media (max-width: 767px) {
-  .hero {
-    padding: 44px 16px 32px;
-  }
-
-  .hero__sky {
-    mask-image: radial-gradient(130% 80% at 66% 32%, #000 26%, transparent 76%);
-    -webkit-mask-image: radial-gradient(130% 80% at 66% 32%, #000 26%, transparent 76%);
-    opacity: 0.75;
-  }
-
-  .hero__title {
-    font-size: 30px;
-    letter-spacing: -0.02em;
-  }
-
-  .hero__stats {
-    gap: 24px;
-    margin-top: 28px;
-  }
-
-  // 手机上搜索条铺满，别缩在左边
-  .hero__search {
-    width: 100%;
-    margin-top: 20px;
-  }
-
   .section {
     padding: 0 16px 40px;
   }

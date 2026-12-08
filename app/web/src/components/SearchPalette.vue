@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { loadSearchSources } from "../api/content";
+import { loadSearchSources } from "../api/search";
 import { useSearch } from "../composables/useSearch";
 import { lockScroll, unlockScroll } from "../composables/useScrollLock";
 import type { SearchHit, SearchSource } from "../types/content";
@@ -22,6 +22,9 @@ const listRef = ref<HTMLElement | null>(null);
 const hits = computed<SearchHit[]>(() => searchDocs(sources.value, keyword.value));
 
 const parts = (text: string) => splitByPhrase(text, keyword.value);
+
+const pathOf = (hit: SearchHit) =>
+  hit.scope === "open" ? `${hit.volume} · 难度 ${hit.level}` : `珍藏 · ${hit.category}`;
 
 async function ensureSources() {
   if (sources.value.length || loading.value) return;
@@ -114,66 +117,72 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <Transition name="palette">
       <div v-if="isOpen" class="palette" @click.self="closeSearch">
-      <div class="palette__panel" role="dialog" aria-modal="true" aria-label="站内搜索">
-        <div class="palette__field">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-            <circle cx="11" cy="11" r="6.4" />
-            <path d="M16 16l4 4" />
-          </svg>
-          <input
-            ref="inputRef"
-            v-model="keyword"
-            class="palette__input"
-            type="text"
-            placeholder="搜书名、章节，或者正文里的词"
-            autocomplete="off"
-            spellcheck="false"
-            @keydown.down.prevent="move(1)"
-            @keydown.up.prevent="move(-1)"
-            @keydown.enter.prevent="hits[active] && go(hits[active])"
-          />
-          <button v-if="keyword" class="palette__clear" type="button" aria-label="清空" @click="keyword = ''">×</button>
-          <kbd class="palette__kbd">Esc</kbd>
-        </div>
-
-        <p v-if="error" class="palette__note is-error">{{ error }}</p>
-
-        <ul v-else-if="hits.length" ref="listRef" class="palette__list">
-          <li v-for="(hit, index) in hits" :key="hit.id">
-            <button
-              class="hit"
-              :class="{ 'is-active': index === active }"
-              type="button"
-              @mouseenter="active = index"
-              @click="go(hit)"
-            >
-              <span class="hit__row">
-                <span class="hit__title">
-                  <span v-for="(piece, at) in parts(hit.title)" :key="at" :class="{ 'is-hit': piece.hit }">{{ piece.text }}</span>
-                </span>
-                <span class="hit__book">{{ hit.book }}</span>
-              </span>
-              <span class="hit__path">{{ hit.volume }} · 难度 {{ hit.level }}</span>
-              <span class="hit__snippet">
-                <span v-for="(piece, at) in parts(hit.snippet)" :key="at" :class="{ 'is-hit': piece.hit }">{{ piece.text }}</span>
-              </span>
+        <div class="palette__panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+          <div class="palette__field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.4" />
+              <path d="M16 16l4 4" />
+            </svg>
+            <input
+              ref="inputRef"
+              v-model="keyword"
+              class="palette__input"
+              type="text"
+              placeholder="搜书名、章节，或者正文里的词"
+              autocomplete="off"
+              spellcheck="false"
+              @keydown.down.prevent="move(1)"
+              @keydown.up.prevent="move(-1)"
+              @keydown.enter.prevent="hits[active] && go(hits[active])"
+            />
+            <button v-if="keyword" class="palette__clear" type="button" aria-label="清空" @click="keyword = ''">
+              ×
             </button>
-          </li>
-        </ul>
+            <kbd class="palette__kbd">Esc</kbd>
+          </div>
 
-        <p v-else-if="keyword && !loading" class="palette__note">
-          没有找到「{{ keyword }}」，换个词，或者只留两个字试试
-        </p>
+          <p v-if="error" class="palette__note is-error">{{ error }}</p>
 
-        <p v-else class="palette__note">
-          {{ loading ? "正在取索引…" : "试试 D1、额度、目录命名、代码块" }}
-        </p>
+          <ul v-else-if="hits.length" ref="listRef" class="palette__list">
+            <li v-for="(hit, index) in hits" :key="hit.id">
+              <button
+                class="hit"
+                :class="{ 'is-active': index === active }"
+                type="button"
+                @mouseenter="active = index"
+                @click="go(hit)"
+              >
+                <span class="hit__row">
+                  <span class="hit__title">
+                    <span v-for="(piece, at) in parts(hit.title)" :key="at" :class="{ 'is-hit': piece.hit }">{{
+                      piece.text
+                    }}</span>
+                  </span>
+                  <span class="hit__book">{{ hit.group }}</span>
+                </span>
+                <span class="hit__path">{{ pathOf(hit) }}</span>
+                <span class="hit__snippet">
+                  <span v-for="(piece, at) in parts(hit.snippet)" :key="at" :class="{ 'is-hit': piece.hit }">{{
+                    piece.text
+                  }}</span>
+                </span>
+              </button>
+            </li>
+          </ul>
 
-        <div class="palette__foot">
-          <span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span>
-          <span v-if="hits.length">{{ hits.length }} 条</span>
+          <p v-else-if="keyword && !loading" class="palette__note">
+            没有找到「{{ keyword }}」，换个词，或者只留两个字试试
+          </p>
+
+          <p v-else class="palette__note">
+            {{ loading ? "正在取索引…" : "试试 D1、额度、目录命名、代码块" }}
+          </p>
+
+          <div class="palette__foot">
+            <span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span>
+            <span v-if="hits.length">{{ hits.length }} 条</span>
+          </div>
         </div>
-      </div>
       </div>
     </Transition>
   </Teleport>

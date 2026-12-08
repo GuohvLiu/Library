@@ -1,9 +1,9 @@
 {
-  "id": "cloud-shelf",
+  "id": "cloudflare",
   "order": 1,
-  "name": "Cloudflare 白嫖手册",
+  "name": "Cloudflare 应用手册",
   "summary": "把 Cloudflare 的运行时、数据库、对象存储连着文档一起做一遍：从域名挂载到路由、查询、文件上传，每一步都能在线上点开看。",
   "tags": ["Hono", "D1", "R2", "Workers"],
   "status": "writing",
-  "href": "/cloud-shelf"
+  "href": "/cloudflare"
 }

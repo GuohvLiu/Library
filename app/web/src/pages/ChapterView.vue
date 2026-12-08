@@ -34,12 +34,7 @@
         <h1 class="chapter__title">{{ article.title }}</h1>
         <p class="chapter__meta">{{ article.level }} · {{ article.updated }}</p>
         <p class="chapter__summary">{{ article.summary }}</p>
-        <div
-          ref="bodyRef"
-          class="chapter__body md-body"
-          v-html="article.html"
-          @click="onBodyClick"
-        />
+        <div ref="bodyRef" class="chapter__body md-body" v-html="article.html" @click="onBodyClick" />
 
         <nav v-if="prevChapter || nextChapter" class="pager" aria-label="章节翻页">
           <RouterLink v-if="prevChapter" class="pager__item" :to="prevChapter.to">
@@ -86,7 +81,7 @@
 import { computed, createApp, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { App } from "vue";
 import { RouterLink } from "vue-router";
-import { loadBook, loadChapter, hasProject } from "../api/content";
+import { loadBook, loadChapter, hasProject } from "../api/open";
 import ChapterNav from "../components/ChapterNav.vue";
 import { demos } from "../components/demos";
 import { lockScroll, unlockScroll } from "../composables/useScrollLock";
@@ -125,14 +120,10 @@ const flatChapters = computed(() =>
 );
 
 const position = computed(() =>
-  flatChapters.value.findIndex(
-    (item) => item.volume === currentVolume.value && item.chapter === currentChapter.value
-  )
+  flatChapters.value.findIndex((item) => item.volume === currentVolume.value && item.chapter === currentChapter.value)
 );
 
-const prevChapter = computed(() =>
-  position.value > 0 ? flatChapters.value[position.value - 1] : null
-);
+const prevChapter = computed(() => (position.value > 0 ? flatChapters.value[position.value - 1] : null));
 
 const nextChapter = computed(() => {
   const list = flatChapters.value;

@@ -31,7 +31,7 @@ function countIn(text: string, gram: string, cap: number): number {
   return count;
 }
 
-const WEIGHT = { title: 60, book: 8, summary: 14, text: 2 };
+const WEIGHT = { title: 60, group: 8, summary: 14, text: 2 };
 const SNIPPET_LENGTH = 58;
 
 function cutSnippet(text: string, seed: number): string {
@@ -53,7 +53,7 @@ export function searchDocs(sources: SearchSource[], keyword: string, limit = 8):
   for (const doc of sources) {
     const title = doc.title.toLowerCase();
     const summary = doc.summary.toLowerCase();
-    const book = doc.book.toLowerCase();
+    const group = doc.group.toLowerCase();
     const text = doc.text.toLowerCase();
 
     let score = 0;
@@ -61,7 +61,7 @@ export function searchDocs(sources: SearchSource[], keyword: string, limit = 8):
 
     for (const gram of grams) {
       if (title.includes(gram)) score += WEIGHT.title;
-      if (book.includes(gram)) score += WEIGHT.book;
+      if (group.includes(gram)) score += WEIGHT.group;
       score += countIn(summary, gram, 3) * WEIGHT.summary;
 
       const inText = countIn(text, gram, 6);
@@ -77,15 +77,13 @@ export function searchDocs(sources: SearchSource[], keyword: string, limit = 8):
 
     hits.push({
       ...doc,
-      href: `/${doc.id}`,
+      href: doc.href,
       snippet: cutSnippet(doc.text, seed),
       score
     });
   }
 
-  return hits
-    .sort((left, right) => right.score - left.score || left.id.localeCompare(right.id))
-    .slice(0, limit);
+  return hits.sort((left, right) => right.score - left.score || left.id.localeCompare(right.id)).slice(0, limit);
 }
 
 // 只高亮整串，不按两字拆着标，否则一句话会花得看不清

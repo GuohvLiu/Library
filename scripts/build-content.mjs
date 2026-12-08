@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
@@ -7,7 +7,8 @@ import containers, { CONTAINERS } from "./md-containers.mjs";
 import codeBlocks from "./md-code.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
-const contentDir = path.join(repoRoot, "content");
+const openDir = path.join(repoRoot, "content", "open");
+const treasureDir = path.join(repoRoot, "content", "treasure");
 const outputDir = path.join(repoRoot, "app", "web", "public", "content");
 
 // html: false 让原始 HTML 直接当文本输出，页面结构只能由约定的容器产生
@@ -30,12 +31,32 @@ async function writeJson(file, value) {
   await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 }
 
+// 目录还没建的时候就当空树，不因为这个把构建拦下来
+async function listDirs(dir) {
+  try {
+    const entries = await readdir(dir, { withFileTypes: true });
+    return entries
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+  } catch (cause) {
+    if (cause.code === "ENOENT") return [];
+    throw cause;
+  }
+}
+
 function requireField(file, data, key) {
   const value = data[key];
   if (value === undefined || value === null || value === "") {
     throw new Error(`${file} 缺少 front-matter 字段：${key}`);
   }
   return String(value);
+}
+
+// 标签写一个也不报错，统一成数组交给页面
+function readTags(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map((tag) => String(tag).trim()).filter(Boolean);
 }
 
 // front-matter 里的日期会被 yaml 解析成 Date，直接转字符串会变成 "Mon Dec 07"
@@ -54,6 +75,21 @@ async function renderChapter(file) {
     title: requireField(file, data, "title"),
     level: requireField(file, data, "level"),
     summary: requireField(file, data, "summary"),
+    updated: toDateText(data.updated),
+    html: md.render(content)
+  };
+}
+
+// 珍藏馆的资源不长章节，只要四个字段，正文有就渲染，没有就空着
+async function renderResource(file) {
+  const { data, content } = matter(await readFile(file, "utf8"));
+
+  return {
+    title: requireField(file, data, "title"),
+    summary: requireField(file, data, "summary"),
+    panUrl: requireField(file, data, "panUrl"),
+    panCode: requireField(file, data, "panCode"),
+    tags: readTags(data.tags),
     updated: toDateText(data.updated),
     html: md.render(content)
   };
@@ -97,7 +133,7 @@ async function buildBook(projectId, bookDir, manifest) {
       const payload = await renderChapter(path.join(volumePath, fileName));
 
       await writeJson(
-        path.join(outputDir, projectId, String(volume.order), `${chapter.order}.json`),
+        path.join(outputDir, "open", projectId, String(volume.order), `${chapter.order}.json`),
         payload
       );
 
@@ -111,10 +147,12 @@ async function buildBook(projectId, bookDir, manifest) {
 
       docs.push({
         id: `${projectId}/${volume.order}/${chapter.order}`,
+        scope: "open",
         title: payload.title,
         level: payload.level,
         summary: payload.summary,
         volume: volume.title,
+        href: `/${projectId}/${volume.order}/${chapter.order}`,
         text: toPlainText(payload.html)
       });
     }
@@ -133,12 +171,13 @@ async function buildBook(projectId, bookDir, manifest) {
 
   const book = { ...manifest, chapters: total, updatedAt: newest, volumes };
 
-  await writeJson(path.join(outputDir, projectId, "book.json"), book);
+  await writeJson(path.join(outputDir, "open", projectId, "book.json"), book);
 
-  // 一本文档一个分片，搜的时候按需取，不用一次把所有书都拖下来
-  await writeJson(path.join(outputDir, "search", `${projectId}.json`), {
+  // 一本书一个分片，文件名带 scope，书 id 和分类 id 撞了也不会互相覆盖
+  await writeJson(path.join(outputDir, "search", `open-${projectId}.json`), {
     id: projectId,
     name: manifest.name,
+    scope: "open",
     docs
   });
 
@@ -154,16 +193,11 @@ async function buildBook(projectId, bookDir, manifest) {
   return { card: { ...manifest, chapters: total, updatedAt: newest }, items };
 }
 
-async function main() {
-  const projectIds = (await readdir(contentDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-
+async function buildOpen() {
   const built = [];
 
-  for (const projectId of projectIds) {
-    const bookDir = path.join(contentDir, projectId);
+  for (const projectId of await listDirs(openDir)) {
+    const bookDir = path.join(openDir, projectId);
     const manifest = JSON.parse(await readFile(path.join(bookDir, "manifest.json"), "utf8"));
     built.push(await buildBook(projectId, bookDir, manifest));
   }
@@ -187,21 +221,141 @@ async function main() {
     .sort((left, right) => right.date.localeCompare(left.date))
     .slice(0, 5);
 
-  await writeJson(path.join(outputDir, "index.json"), {
+  await writeJson(path.join(outputDir, "open", "index.json"), {
     updatedAt: toDateText(new Date()),
     containers: CONTAINERS,
     projects,
     updates
   });
 
-  await writeJson(path.join(outputDir, "search", "index.json"), {
-    generatedAt: toDateText(new Date()),
-    books: projects.map((item) => ({ id: item.id, name: item.name, chapters: item.chapters }))
+  const sources = projects.map((item) => ({
+    id: item.id,
+    name: item.name,
+    scope: "open",
+    count: item.chapters
+  }));
+
+  return { projects, sources };
+}
+
+async function buildTreasure() {
+  const cards = [];
+  const sources = [];
+  const takenIds = new Set();
+
+  for (const dirName of await listDirs(treasureDir)) {
+    const category = splitSegment(dirName);
+    const categoryDir = path.join(treasureDir, dirName);
+    const manifestFile = path.join(categoryDir, "manifest.json");
+    const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+
+    const id = requireField(manifestFile, manifest, "id");
+    if (takenIds.has(id)) {
+      throw new Error(`分类 id 重复：${id}（${dirName}），换一个再来`);
+    }
+    takenIds.add(id);
+
+    const resources = [];
+    const docs = [];
+    const takenOrders = new Set();
+
+    for (const fileName of (await readdir(categoryDir)).filter((name) => name.endsWith(".md")).sort()) {
+      const resource = splitSegment(fileName.replace(/\.md$/, ""));
+
+      if (takenOrders.has(resource.order)) {
+        throw new Error(`${dirName} 里序号 ${resource.order} 重复：${fileName}`);
+      }
+      takenOrders.add(resource.order);
+
+      const payload = await renderResource(path.join(categoryDir, fileName));
+
+      await writeJson(path.join(outputDir, "treasure", id, `${resource.order}.json`), payload);
+
+      resources.push({
+        order: resource.order,
+        title: payload.title,
+        summary: payload.summary,
+        tags: payload.tags,
+        updated: payload.updated,
+        panCode: payload.panCode
+      });
+
+      docs.push({
+        id: `${id}/${resource.order}`,
+        scope: "treasure",
+        title: payload.title,
+        summary: payload.summary,
+        category: manifest.name,
+        href: `/treasure/${id}/${resource.order}`,
+        text: toPlainText(payload.html) || payload.summary
+      });
+    }
+
+    const updatedAt = resources
+      .map((item) => item.updated)
+      .filter(Boolean)
+      .sort()
+      .at(-1) ?? "";
+
+    await writeJson(path.join(outputDir, "treasure", id, "list.json"), {
+      id,
+      name: manifest.name,
+      summary: requireField(manifestFile, manifest, "summary"),
+      tags: readTags(manifest.tags),
+      order: category.order,
+      count: resources.length,
+      updatedAt,
+      resources
+    });
+
+    await writeJson(path.join(outputDir, "search", `treasure-${id}.json`), {
+      id,
+      name: manifest.name,
+      scope: "treasure",
+      docs
+    });
+
+    cards.push({
+      id,
+      name: manifest.name,
+      summary: requireField(manifestFile, manifest, "summary"),
+      tags: readTags(manifest.tags),
+      order: category.order,
+      count: resources.length,
+      updatedAt
+    });
+
+    sources.push({ id, name: manifest.name, scope: "treasure", count: resources.length });
+  }
+
+  cards.sort((left, right) => left.order - right.order);
+
+  await writeJson(path.join(outputDir, "treasure", "index.json"), {
+    updatedAt: toDateText(new Date()),
+    categories: cards
   });
 
-  const chapterCount = projects.reduce((sum, project) => sum + project.chapters, 0);
+  return { cards, sources };
+}
 
-  console.log(`内容构建完成：${projects.length} 个单元，${chapterCount} 章`);
+async function main() {
+  // 每次从空白开始，改过名的单元不会留下上次的残骸
+  await rm(outputDir, { recursive: true, force: true });
+
+  const open = await buildOpen();
+  const treasure = await buildTreasure();
+
+  await writeJson(path.join(outputDir, "search", "index.json"), {
+    generatedAt: toDateText(new Date()),
+    sources: [...open.sources, ...treasure.sources]
+  });
+
+  const chapterCount = open.projects.reduce((sum, project) => sum + project.chapters, 0);
+  const resourceCount = treasure.cards.reduce((sum, card) => sum + card.count, 0);
+
+  console.log(
+    `内容构建完成：${open.projects.length} 本书 ${chapterCount} 章，${treasure.cards.length} 个分类 ${resourceCount} 个资源`
+  );
 }
 
 await main();

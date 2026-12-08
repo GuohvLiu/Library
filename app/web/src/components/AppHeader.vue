@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import BrandMark from "./BrandMark.vue";
-import { loadIndex } from "../api/content";
+import { loadOpenIndex } from "../api/open";
 import { useSearch } from "../composables/useSearch";
 import { useTheme } from "../composables/useTheme";
 import type { ProjectCardData } from "../types/content";
@@ -11,6 +11,7 @@ const route = useRoute();
 const { mode, toggle } = useTheme();
 const { openSearch } = useSearch();
 const isDark = computed(() => mode.value === "dark");
+const isTreasure = computed(() => route.path.startsWith("/treasure"));
 
 const menuOpen = ref(false);
 const projects = ref<ProjectCardData[]>([]);
@@ -22,7 +23,7 @@ async function toggleMenu() {
   if (!menuOpen.value || projects.value.length) return;
 
   try {
-    projects.value = (await loadIndex()).projects;
+    projects.value = (await loadOpenIndex()).projects;
   } catch {
     projects.value = [];
   }
@@ -42,9 +43,12 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") menuOpen.value = false;
 }
 
-watch(() => route.fullPath, () => {
-  menuOpen.value = false;
-});
+watch(
+  () => route.fullPath,
+  () => {
+    menuOpen.value = false;
+  }
+);
 
 onMounted(() => {
   document.addEventListener("pointerdown", onPointerDown);
@@ -65,7 +69,8 @@ onBeforeUnmount(() => {
     </RouterLink>
 
     <nav class="header__nav">
-      <RouterLink class="header__link" to="/">开放图书馆</RouterLink>
+      <RouterLink class="header__link" :class="{ 'is-active': !isTreasure }" to="/">开放图书馆</RouterLink>
+      <RouterLink class="header__link" :class="{ 'is-active': isTreasure }" to="/treasure">珍藏图书馆</RouterLink>
     </nav>
 
     <span class="header__gap" />
@@ -120,24 +125,15 @@ onBeforeUnmount(() => {
       <Transition name="sheet">
         <div v-if="menuOpen" class="sheet">
           <RouterLink class="sheet__link" to="/">开放图书馆</RouterLink>
+          <RouterLink class="sheet__link" to="/treasure">珍藏图书馆</RouterLink>
 
           <p class="sheet__label">单元</p>
-          <RouterLink
-            v-for="item in projects"
-            :key="item.id"
-            class="sheet__link"
-            :to="item.href"
-          >
+          <RouterLink v-for="item in projects" :key="item.id" class="sheet__link" :to="item.href">
             {{ item.name }}
             <span class="sheet__count">{{ item.chapters }} 章</span>
           </RouterLink>
 
-          <a
-            class="sheet__link sheet__link--out"
-            href="https://github.com/GuohvLiu"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a class="sheet__link sheet__link--out" href="https://github.com/GuohvLiu" target="_blank" rel="noreferrer">
             GitHub
           </a>
         </div>
@@ -206,7 +202,7 @@ onBeforeUnmount(() => {
     color: var(--lib-color-text);
   }
 
-  &.router-link-exact-active {
+  &.is-active {
     color: var(--lib-color-text);
     font-weight: 550;
   }

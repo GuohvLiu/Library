@@ -1,3 +1,6 @@
+// 站点分两棵树：开放馆是章书，珍藏馆是分类与资源
+export type Scope = "open" | "treasure";
+
 export interface ChapterMeta {
   order: number;
   title: string;
@@ -50,40 +53,89 @@ export interface UpdateItem {
   href: string;
 }
 
-export interface SiteIndex {
+export interface OpenIndex {
   updatedAt: string;
   projects: ProjectCardData[];
   updates: UpdateItem[];
 }
 
-export interface SearchDoc {
+// 分类卡只要够画一张卡片的字段，明细在 list.json 里
+export interface CategoryCardData {
   id: string;
-  title: string;
-  level: string;
+  name: string;
   summary: string;
-  volume: string;
-  text: string;
+  tags: string[];
+  order: number;
+  count: number;
+  updatedAt: string;
 }
 
-// 一本书一份分片，书名放在分片上，不必每章重复
+export interface ResourceItem {
+  order: number;
+  title: string;
+  summary: string;
+  tags: string[];
+  updated: string;
+  panCode: string;
+}
+
+export interface Category extends CategoryCardData {
+  resources: ResourceItem[];
+}
+
+export interface TreasureIndex {
+  updatedAt: string;
+  categories: CategoryCardData[];
+}
+
+export interface Resource {
+  title: string;
+  summary: string;
+  panUrl: string;
+  panCode: string;
+  tags: string[];
+  updated: string;
+  html: string;
+}
+
+interface SearchDocBase {
+  id: string;
+  title: string;
+  summary: string;
+  text: string;
+  href: string;
+}
+
+export interface OpenSearchDoc extends SearchDocBase {
+  scope: "open";
+  level: string;
+  volume: string;
+}
+
+export interface TreasureSearchDoc extends SearchDocBase {
+  scope: "treasure";
+  category: string;
+}
+
+// 两棵树共用一个判分函数，差异只在这几个字段上，用联合类型摆明白
+export type SearchDoc = OpenSearchDoc | TreasureSearchDoc;
+
 export interface SearchShard {
   id: string;
   name: string;
+  scope: Scope;
   docs: SearchDoc[];
 }
 
 export interface SearchCatalog {
   generatedAt: string;
-  books: { id: string; name: string; chapters: number }[];
+  sources: { id: string; name: string; scope: Scope; count: number }[];
 }
 
-// 分片读回来之后把书名并进去，判分和展示都只看这一个结构
-export interface SearchSource extends SearchDoc {
-  book: string;
-}
+// 分片读回来之后把来源名并进去，判分和展示都只看这一个结构
+export type SearchSource = SearchDoc & { group: string };
 
-export interface SearchHit extends SearchSource {
-  href: string;
+export type SearchHit = SearchSource & {
   snippet: string;
   score: number;
-}
+};

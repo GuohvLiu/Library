@@ -47,7 +47,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
-import { hasProject, loadBook } from "../api/content";
+import { hasProject, loadBook } from "../api/open";
 import { useSearch } from "../composables/useSearch";
 import { setPageMeta } from "../utils/meta";
 import type { Book } from "../types/content";
