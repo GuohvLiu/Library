@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import MarkdownIt from "markdown-it";
-import containers, { CONTAINERS } from "./md-containers.mjs";
+import containers from "./md-containers.mjs";
 import codeBlocks from "./md-code.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -229,7 +229,6 @@ async function buildOpen() {
 
   await writeJson(path.join(outputDir, "open", "index.json"), {
     updatedAt: toDateText(new Date()),
-    containers: CONTAINERS,
     projects,
     updates
   });
@@ -292,7 +291,6 @@ async function buildTreasure() {
         scope: "treasure",
         title: payload.title,
         summary: payload.summary,
-        category: manifest.name,
         href: `/treasure/${id}/${resource.order}`,
         text: toPlainText(payload.html) || payload.summary
       });

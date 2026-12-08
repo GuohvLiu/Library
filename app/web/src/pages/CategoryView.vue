@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { loadCategory } from "../api/treasure";
 import ResourceRow from "../components/ResourceRow.vue";
+import { text } from "../config/text";
 import type { Category } from "../types/content";
 import { setPageMeta } from "../utils/meta";
 
@@ -14,10 +15,10 @@ const error = ref("");
 onMounted(async () => {
   try {
     detail.value = await loadCategory(props.category);
-    setPageMeta(`${detail.value.name} · 珍藏图书馆`, detail.value.summary);
+    setPageMeta(`${detail.value.name} · ${text.treasure.name}`, detail.value.summary);
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : "分类读取失败";
-    setPageMeta("没有这个分类 · 珍藏图书馆");
+    error.value = cause instanceof Error ? cause.message : text.treasure.error.category;
+    setPageMeta(text.treasure.title.missingCategory);
   }
 });
 </script>
@@ -25,7 +26,7 @@ onMounted(async () => {
 <template>
   <section class="page">
     <nav class="crumb">
-      <RouterLink to="/treasure">珍藏图书馆</RouterLink>
+      <RouterLink to="/treasure">{{ text.treasure.name }}</RouterLink>
       <span class="crumb__sep">/</span>
       <span class="crumb__text">{{ detail?.name ?? "…" }}</span>
     </nav>
@@ -38,12 +39,12 @@ onMounted(async () => {
         <ResourceRow v-for="item in detail.resources" :key="item.order" :item="item" :category="detail.id" />
       </div>
 
-      <p v-if="!detail.resources.length" class="page__empty">这一类还没收东西，过几天再来。</p>
+      <p v-if="!detail.resources.length" class="page__empty">{{ text.treasure.empty }}</p>
     </template>
 
     <p v-else-if="error" class="page__error">
       {{ error }}
-      <RouterLink class="page__link" to="/treasure">回珍藏图书馆</RouterLink>
+      <RouterLink class="page__link" to="/treasure">{{ text.treasure.back }}</RouterLink>
     </p>
   </section>
 </template>

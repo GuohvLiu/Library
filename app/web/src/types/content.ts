@@ -115,7 +115,6 @@ export interface OpenSearchDoc extends SearchDocBase {
 
 export interface TreasureSearchDoc extends SearchDocBase {
   scope: "treasure";
-  category: string;
 }
 
 // 两棵树共用一个判分函数，差异只在这几个字段上，用联合类型摆明白

@@ -1,8 +1,10 @@
 import { ref } from "vue";
+import { site } from "../config/site";
 
 export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY = "lib-theme";
+// 键名在 site.json 里，index.html 的预置脚本也是同一个，改一处两边都跟着变
+const STORAGE_KEY = site.themeStorageKey;
 
 function read(): ThemeMode {
   const saved = localStorage.getItem(STORAGE_KEY);

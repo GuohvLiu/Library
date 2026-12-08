@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 import BrandMark from "./BrandMark.vue";
+import { site } from "../config/site";
+import { text } from "../config/text";
+
+const year = new Date().getFullYear();
 </script>
 
 <template>
@@ -9,27 +13,27 @@ import BrandMark from "./BrandMark.vue";
       <div class="footer__about">
         <RouterLink class="footer__brand" to="/">
           <span class="footer__mark"><BrandMark /></span>
-          <span class="footer__word">library</span>
+          <span class="footer__word">{{ site.wordmark }}</span>
         </RouterLink>
-        <span class="footer__desc">Guohv 的图书馆</span>
+        <span class="footer__desc">{{ text.footer.tagline }}</span>
       </div>
 
       <p class="footer__base">
-        <span>© 2026 library</span>
+        <span>{{ text.footer.copyright(year) }}</span>
         <span class="footer__dot">·</span>
-        <span>内容以 CC BY-NC-SA 4.0 发布</span>
+        <span>{{ text.footer.contentLicense }}</span>
         <span class="footer__dot">·</span>
-        <span>源码存放 Github | 托管于 Cloudflare</span>
+        <span>{{ text.footer.hosting }}</span>
       </p>
 
       <div class="footer__links">
         <a
           class="footer__icon"
-          href="https://github.com/GuohvLiu"
+          :href="site.links.github"
           target="_blank"
           rel="noreferrer"
-          aria-label="GitHub"
-          title="GitHub"
+          :aria-label="text.footer.links.github"
+          :title="text.footer.links.github"
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path
@@ -40,11 +44,11 @@ import BrandMark from "./BrandMark.vue";
 
         <a
           class="footer__icon"
-          href="https://github.com/GuohvLiu/Library"
+          :href="site.links.repo"
           target="_blank"
           rel="noreferrer"
-          aria-label="源码"
-          title="源码"
+          :aria-label="text.footer.links.source"
+          :title="text.footer.links.source"
         >
           <svg
             viewBox="0 0 24 24"

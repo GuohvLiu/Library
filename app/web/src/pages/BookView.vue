@@ -3,23 +3,21 @@
     <template v-if="missing">
       <header class="book__head">
         <p class="book__code">404</p>
-        <h1 class="book__title">没有这本书</h1>
-        <p class="book__desc">路径里的「{{ project }}」对不上书架上的任何一本。搜一下书名，或者回首页看看都有哪些。</p>
+        <h1 class="book__title">{{ text.book.missingTitle }}</h1>
+        <p class="book__desc">{{ text.book.missingDesc(project) }}</p>
       </header>
 
       <div class="book__actions">
-        <button class="book__action" type="button" @click="openSearch()">搜一下</button>
-        <RouterLink class="book__action book__action--ghost" to="/">回到首页</RouterLink>
+        <button class="book__action" type="button" @click="openSearch()">{{ text.common.search }}</button>
+        <RouterLink class="book__action book__action--ghost" to="/">{{ text.common.home }}</RouterLink>
       </div>
     </template>
 
     <template v-else>
       <header class="book__head">
-        <h1 class="book__title">{{ book ? book.name : "载入中" }}</h1>
+        <h1 class="book__title">{{ book ? book.name : text.common.loading }}</h1>
         <p v-if="book" class="book__desc">{{ book.summary }}</p>
-        <p v-if="book" class="book__meta">
-          {{ book.chapters }} 章 · {{ book.status === "writing" ? "连载中" : "已完稿" }}
-        </p>
+        <p v-if="book" class="book__meta">{{ text.book.meta(book.chapters, bookStatusLabel(book.status)) }}</p>
       </header>
 
       <p v-if="error" class="book__error">{{ error }}</p>
@@ -39,7 +37,7 @@
         </section>
       </nav>
 
-      <RouterLink class="book__back" to="/">回到首页</RouterLink>
+      <RouterLink class="book__back" to="/">{{ text.common.home }}</RouterLink>
     </template>
   </section>
 </template>
@@ -48,6 +46,9 @@
 import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { hasProject, loadBook } from "../api/open";
+import { site } from "../config/site";
+import { text } from "../config/text";
+import { bookStatusLabel } from "../constants/status";
 import { useSearch } from "../composables/useSearch";
 import { setPageMeta } from "../utils/meta";
 import type { Book } from "../types/content";
@@ -61,20 +62,20 @@ const error = ref("");
 const missing = ref(false);
 
 onMounted(async () => {
-  setPageMeta("载入中 · library");
+  setPageMeta(text.book.title.loading);
 
   try {
     if (!(await hasProject(props.project))) {
       missing.value = true;
-      setPageMeta("这本书不在书架上 · library");
+      setPageMeta(text.book.title.missing);
       return;
     }
 
     const loaded = await loadBook(props.project);
     book.value = loaded;
-    setPageMeta(`${loaded.name} · library`, loaded.summary);
+    setPageMeta(`${loaded.name} · ${site.name}`, loaded.summary);
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : "内容读取失败";
+    error.value = cause instanceof Error ? cause.message : text.common.readFailed;
   }
 });
 </script>

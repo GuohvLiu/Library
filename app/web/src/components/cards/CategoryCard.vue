@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { CategoryCardData } from "../../types/content";
+import { text } from "../../config/text";
+import { updatedLabel } from "../../utils/date";
 import BaseCard from "./BaseCard.vue";
 import CardFoot from "./CardFoot.vue";
 import CardHead from "./CardHead.vue";
@@ -9,15 +11,12 @@ import CategoryIcon from "./CategoryIcon.vue";
 
 const props = defineProps<{ category: CategoryCardData }>();
 
-const updatedText = computed(() => {
-  const [year, month, day] = props.category.updatedAt.split("-");
-  return year && month && day ? `${month}.${day} 更新` : "待更新";
-});
+const updatedText = computed(() => updatedLabel(props.category.updatedAt));
 </script>
 
 <template>
   <BaseCard :to="`/treasure/${category.id}`">
-    <CardHead :name="category.name" :badge="`${category.count} 个`">
+    <CardHead :name="category.name" :badge="text.card.units(category.count)">
       <template #icon><CategoryIcon :id="category.id" /></template>
     </CardHead>
 
@@ -25,7 +24,7 @@ const updatedText = computed(() => {
 
     <CardTags :tags="category.tags" />
 
-    <CardFoot :items="[`${category.count} 个资源`, updatedText]" />
+    <CardFoot :items="[text.card.resources(category.count), updatedText]" />
   </BaseCard>
 </template>
 

@@ -5,23 +5,16 @@ import BaseCard from "./BaseCard.vue";
 import CardFoot from "./CardFoot.vue";
 import CardHead from "./CardHead.vue";
 import CardTags from "./CardTags.vue";
+import { text } from "../../config/text";
+import { bookStatusLabel } from "../../constants/status";
 import type { ProjectCardData } from "../../types/content";
+import { updatedLabel } from "../../utils/date";
 
 const props = defineProps<{ project: ProjectCardData }>();
 
-const statusText: Record<string, string> = {
-  writing: "连载中",
-  done: "已完结",
-  planned: "待定"
-};
+const statusLabel = computed(() => bookStatusLabel(props.project.status));
 
-const statusLabel = computed(() => statusText[props.project.status] ?? "连载中");
-
-// 卡片脚注只放月日，年份占地方又没有信息量
-const updatedText = computed(() => {
-  const [year, month, day] = props.project.updatedAt.split("-");
-  return year && month && day ? `${month}.${day} 更新` : "待更新";
-});
+const updatedText = computed(() => updatedLabel(props.project.updatedAt));
 </script>
 
 <template>
@@ -34,7 +27,7 @@ const updatedText = computed(() => {
 
     <CardTags :tags="project.tags" />
 
-    <CardFoot :items="[`${project.chapters} 章`, updatedText]" />
+    <CardFoot :items="[text.card.chapters(project.chapters), updatedText]" />
   </BaseCard>
 </template>
 

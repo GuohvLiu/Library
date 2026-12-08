@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { text } from "../../config/text";
+
+const copy = text.demo.batch;
 
 const batches = ref(0);
 const rows = ref(0);
@@ -9,7 +12,7 @@ const message = ref("");
 function write() {
   batches.value += 1;
   rows.value += 2;
-  message.value = `第 ${batches.value} 批：2 行写入成功`;
+  message.value = copy.done(batches.value);
 }
 
 function reset() {
@@ -22,28 +25,28 @@ function reset() {
 <template>
   <div class="batch">
     <div class="batch__head">
-      <p class="batch__title">批量写入</p>
-      <p class="batch__note">点一次提交一批，两行一起成功，或者一起回滚</p>
+      <p class="batch__title">{{ copy.title }}</p>
+      <p class="batch__note">{{ copy.note }}</p>
     </div>
 
     <div class="batch__body">
       <div class="batch__stats">
         <div class="batch__stat">
           <span class="batch__value">{{ batches }}</span>
-          <span class="batch__label">批次</span>
+          <span class="batch__label">{{ copy.batches }}</span>
         </div>
         <div class="batch__stat">
           <span class="batch__value">{{ rows }}</span>
-          <span class="batch__label">写入行数</span>
+          <span class="batch__label">{{ copy.rows }}</span>
         </div>
       </div>
 
-      <p class="batch__log" :data-empty="!message">{{ message || "还没有提交过" }}</p>
+      <p class="batch__log" :data-empty="!message">{{ message || copy.empty }}</p>
     </div>
 
     <div class="batch__foot">
-      <button class="batch__button" type="button" @click="write">写入一批</button>
-      <button class="batch__button batch__button--ghost" type="button" @click="reset">重置</button>
+      <button class="batch__button" type="button" @click="write">{{ copy.submit }}</button>
+      <button class="batch__button batch__button--ghost" type="button" @click="reset">{{ copy.reset }}</button>
     </div>
   </div>
 </template>

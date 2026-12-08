@@ -3,8 +3,8 @@
     <div v-if="error" class="chapter__error">
       <p class="chapter__error-text">{{ error }}</p>
       <div class="chapter__error-actions">
-        <button class="chapter__error-btn" type="button" @click="openSearch()">搜一下</button>
-        <RouterLink class="chapter__error-btn chapter__error-btn--ghost" to="/">回到首页</RouterLink>
+        <button class="chapter__error-btn" type="button" @click="openSearch()">{{ text.common.search }}</button>
+        <RouterLink class="chapter__error-btn chapter__error-btn--ghost" to="/">{{ text.common.home }}</RouterLink>
       </div>
     </div>
 
@@ -19,11 +19,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <path d="M4 7h16M4 12h16M4 17h10" />
             </svg>
-            <span>目录</span>
+            <span>{{ text.chapter.toc }}</span>
           </button>
         </div>
-        <nav class="chapter__crumb" aria-label="位置">
-          <RouterLink class="chapter__crumb-link" to="/">回到首页</RouterLink>
+        <nav class="chapter__crumb" :aria-label="text.chapter.crumbLabel">
+          <RouterLink class="chapter__crumb-link" to="/">{{ text.common.home }}</RouterLink>
           <span class="chapter__crumb-sep">/</span>
           <RouterLink class="chapter__crumb-link" :to="`/${project}`">{{ book?.name }}</RouterLink>
           <template v-if="volumeTitle">
@@ -36,21 +36,21 @@
         <p class="chapter__summary">{{ article.summary }}</p>
         <div ref="bodyRef" class="chapter__body md-body" v-html="article.html" @click="onBodyClick" />
 
-        <nav v-if="prevChapter || nextChapter" class="pager" aria-label="章节翻页">
+        <nav v-if="prevChapter || nextChapter" class="pager" :aria-label="text.chapter.pagerLabel">
           <RouterLink v-if="prevChapter" class="pager__item" :to="prevChapter.to">
-            <span class="pager__hint">← 上一章</span>
+            <span class="pager__hint">{{ text.chapter.prev }}</span>
             <span class="pager__title">{{ prevChapter.title }}</span>
           </RouterLink>
 
           <RouterLink v-if="nextChapter" class="pager__item pager__item--next" :to="nextChapter.to">
-            <span class="pager__hint">下一章 →</span>
+            <span class="pager__hint">{{ text.chapter.next }}</span>
             <span class="pager__title">{{ nextChapter.title }}</span>
           </RouterLink>
         </nav>
       </div>
 
       <aside class="chapter__aside">
-        <p class="aside__title">本页目录</p>
+        <p class="aside__title">{{ text.chapter.asideToc }}</p>
         <ul class="aside__list">
           <li v-for="item in toc" :key="item.id">
             <a class="aside__link" :data-active="item.id === activeToc" :href="`#${item.id}`">{{ item.text }}</a>
@@ -62,10 +62,17 @@
     <Teleport to="body">
       <Transition name="drawer">
         <div v-if="drawer" class="drawer" @click.self="drawer = false">
-          <aside class="drawer__panel" aria-label="本书目录">
+          <aside class="drawer__panel" :aria-label="text.chapter.navLabel">
             <header class="drawer__head">
               <span class="drawer__name">{{ book?.name }}</span>
-              <button class="drawer__close" type="button" aria-label="关闭目录" @click="drawer = false">×</button>
+              <button
+                class="drawer__close"
+                type="button"
+                :aria-label="text.chapter.closeToc"
+                @click="drawer = false"
+              >
+                ×
+              </button>
             </header>
             <div class="drawer__body">
               <ChapterNav :book="book" :project="project" :volume="currentVolume" :chapter="currentChapter" />
@@ -82,8 +89,10 @@ import { computed, createApp, nextTick, onBeforeUnmount, onMounted, ref, watch }
 import type { App } from "vue";
 import { RouterLink } from "vue-router";
 import { loadBook, loadChapter, hasProject } from "../api/open";
+import { ContentError } from "../api/request";
 import ChapterNav from "../components/ChapterNav.vue";
 import { demos } from "../components/demos";
+import { text } from "../config/text";
 import { lockScroll, unlockScroll } from "../composables/useScrollLock";
 import { useSearch } from "../composables/useSearch";
 import { setPageMeta } from "../utils/meta";
@@ -167,28 +176,28 @@ async function onBodyClick(event: MouseEvent) {
   if (!lines?.length) return;
 
   // 行号是 ::before 画出来的，不在文本里，逐行取内容拼回去就是干净的代码
-  const text = [...lines].map((line) => line.textContent ?? "").join("\n");
+  const source = [...lines].map((line) => line.textContent ?? "").join("\n");
 
   try {
-    await navigator.clipboard.writeText(text);
-    flash(button, "已复制");
+    await navigator.clipboard.writeText(source);
+    flash(button, text.chapter.copied);
   } catch {
     selectCode(lines);
-    flash(button, "按 Ctrl+C");
+    flash(button, text.chapter.copyHint);
   }
 }
 
-function flash(button: HTMLButtonElement, text: string) {
+function flash(button: HTMLButtonElement, label: string) {
   const timer = copyTimers.get(button);
   if (timer) window.clearTimeout(timer);
 
-  button.textContent = text;
+  button.textContent = label;
   button.classList.add("is-done");
 
   copyTimers.set(
     button,
     window.setTimeout(() => {
-      button.textContent = "复制";
+      button.textContent = text.chapter.copy;
       button.classList.remove("is-done");
     }, 1600)
   );
@@ -270,13 +279,13 @@ async function load() {
   error.value = "";
   article.value = null;
   toc.value = [];
-  setPageMeta("载入中 · library");
+  setPageMeta(text.chapter.title.loading);
 
   try {
     // 路径里的书先对上书单，再决定去取哪一章
     if (!(await hasProject(props.project))) {
-      error.value = `书架上没有「${props.project}」这一本`;
-      setPageMeta("页面不存在 · library");
+      error.value = text.chapter.missingBook(props.project);
+      setPageMeta(text.chapter.title.missing);
       return;
     }
 
@@ -295,11 +304,14 @@ async function load() {
     mountDemos();
     pickActive();
   } catch (cause) {
-    const message = cause instanceof Error ? cause.message : "";
-
-    // 文件真的缺了和构建没跑过在 HTTP 上分不出来，统一按"这章还没写"讲更准确
-    error.value = message.includes("返回的是首页") ? "这一章还没写，或者这一卷还没有内容" : message || "这一章还没写";
-    setPageMeta("页面不存在 · library");
+    // 产物里的 html 兜底和真缺文件在这里分开讲，别的错误原样透出
+    const pageInsteadOfJson = cause instanceof ContentError && cause.kind === "page";
+    error.value = pageInsteadOfJson
+      ? text.chapter.notWritten
+      : cause instanceof Error
+        ? cause.message
+        : text.chapter.fallback;
+    setPageMeta(text.chapter.title.missing);
   }
 }
 

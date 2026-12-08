@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { text } from "../config/text";
+import { LINK_STATUS, type LinkStatus } from "../constants/status";
 import type { Resource } from "../types/content";
 
-const props = defineProps<{ resource: Resource }>();
+// 状态点等链接检测上线后才传进来，没传就是没检查过，按有效显示
+const props = withDefaults(defineProps<{ resource: Resource; status?: LinkStatus }>(), { status: "valid" });
 
 const hint = ref("");
 
-async function copy(text: string, label: string) {
+async function copy(value: string, label: string) {
   try {
-    await navigator.clipboard.writeText(text);
-    hint.value = `${label}已复制`;
+    await navigator.clipboard.writeText(value);
+    hint.value = text.pan.copied(label);
   } catch {
-    hint.value = "复制失败，手动选一下";
+    hint.value = text.pan.copyFailed;
   }
 
   setTimeout(() => {
@@ -20,7 +23,7 @@ async function copy(text: string, label: string) {
 }
 
 // 正文没写的时候，网盘卡下面只留日期那行
-const checkedText = () => (props.resource.updated ? `收录于 ${props.resource.updated}` : "");
+const checkedText = () => (props.resource.updated ? text.pan.collected(props.resource.updated) : "");
 </script>
 
 <template>
@@ -41,12 +44,15 @@ const checkedText = () => (props.resource.updated ? `收录于 ${props.resource.
       </span>
 
       <span class="pan__text">
-        <span class="pan__title">夸克网盘</span>
-        <span class="pan__sub">免登录可下载</span>
+        <span class="pan__title">
+          {{ text.pan.title }}
+          <span class="pan__status" :data-tone="LINK_STATUS[status].tone">{{ LINK_STATUS[status].label }}</span>
+        </span>
+        <span class="pan__sub">{{ text.pan.sub }}</span>
       </span>
 
       <span class="pan__code">
-        <span class="pan__code-label">提取码</span>
+        <span class="pan__code-label">{{ text.pan.code }}</span>
         <span class="pan__code-value">{{ resource.panCode }}</span>
       </span>
     </div>
@@ -64,14 +70,14 @@ const checkedText = () => (props.resource.updated ? `收录于 ${props.resource.
           <path d="M14 5h5v5M19 5l-7 7" />
           <path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />
         </svg>
-        <span>打开网盘</span>
+        <span>{{ text.pan.open }}</span>
       </a>
 
-      <button class="btn btn--ghost" type="button" @click="copy(resource.panUrl, '链接')">
-        <span>复制链接</span>
+      <button class="btn btn--ghost" type="button" @click="copy(resource.panUrl, text.pan.labels.url)">
+        <span>{{ text.pan.copyUrl }}</span>
       </button>
-      <button class="btn btn--ghost" type="button" @click="copy(resource.panCode, '提取码')">
-        <span>复制提取码</span>
+      <button class="btn btn--ghost" type="button" @click="copy(resource.panCode, text.pan.labels.code)">
+        <span>{{ text.pan.copyCode }}</span>
       </button>
 
       <span v-if="hint" class="pan__hint">{{ hint }}</span>
@@ -116,8 +122,45 @@ const checkedText = () => (props.resource.updated ? `收录于 ${props.resource.
 }
 
 .pan__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-size: 14px;
   font-weight: 620;
+}
+
+// 链接状态只有一个圆点和两个字，颜色区分，不加边框免得抢主体
+.pan__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--lib-color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+
+  &::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--lib-color-text-muted);
+  }
+
+  &[data-tone="ok"] {
+    color: var(--lib-color-text-muted);
+
+    &::before {
+      background-color: #2f9e6b;
+    }
+  }
+
+  &[data-tone="warn"] {
+    color: var(--lib-color-warn);
+
+    &::before {
+      background-color: var(--lib-color-warn);
+    }
+  }
 }
 
 .pan__sub {

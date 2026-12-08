@@ -4,6 +4,7 @@ import { RouterLink } from "vue-router";
 import { loadCategory, loadResource } from "../api/treasure";
 import PanCard from "../components/PanCard.vue";
 import SideList from "../components/SideList.vue";
+import { text } from "../config/text";
 import type { Category, Resource } from "../types/content";
 import { setPageMeta } from "../utils/meta";
 
@@ -38,8 +39,8 @@ watch(
       setPageMeta(`${resource.title} · ${category.name}`, resource.summary);
     } catch (cause) {
       detail.value = null;
-      error.value = cause instanceof Error ? cause.message : "资源读取失败";
-      setPageMeta("没有这份资源 · 珍藏图书馆");
+      error.value = cause instanceof Error ? cause.message : text.treasure.error.resource;
+      setPageMeta(text.treasure.title.missingResource);
     }
   },
   { immediate: true }
@@ -53,7 +54,7 @@ watch(
 
       <div class="layout__main">
         <nav class="crumb">
-          <RouterLink to="/treasure">珍藏图书馆</RouterLink>
+          <RouterLink to="/treasure">{{ text.treasure.name }}</RouterLink>
           <span class="crumb__sep">/</span>
           <RouterLink :to="`/treasure/${category}`">{{ around?.name ?? "…" }}</RouterLink>
         </nav>
@@ -69,7 +70,7 @@ watch(
 
         <p v-else-if="error" class="page__error">
           {{ error }}
-          <RouterLink class="page__link" to="/treasure">回珍藏图书馆</RouterLink>
+          <RouterLink class="page__link" to="/treasure">{{ text.treasure.back }}</RouterLink>
         </p>
       </div>
     </div>

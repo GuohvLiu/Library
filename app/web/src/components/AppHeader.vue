@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import BrandMark from "./BrandMark.vue";
 import { loadOpenIndex } from "../api/open";
+import { site } from "../config/site";
+import { text } from "../config/text";
 import { useSearch } from "../composables/useSearch";
 import { useTheme } from "../composables/useTheme";
 import type { ProjectCardData } from "../types/content";
@@ -65,12 +67,14 @@ onBeforeUnmount(() => {
   <header class="header">
     <RouterLink class="header__brand" to="/">
       <span class="header__mark"><BrandMark /></span>
-      <span class="header__word">library</span>
+      <span class="header__word">{{ site.wordmark }}</span>
     </RouterLink>
 
     <nav class="header__nav">
-      <RouterLink class="header__link" :class="{ 'is-active': !isTreasure }" to="/">开放图书馆</RouterLink>
-      <RouterLink class="header__link" :class="{ 'is-active': isTreasure }" to="/treasure">珍藏图书馆</RouterLink>
+      <RouterLink class="header__link" :class="{ 'is-active': !isTreasure }" to="/">{{ text.header.tabs.open }}</RouterLink>
+      <RouterLink class="header__link" :class="{ 'is-active': isTreasure }" to="/treasure">{{
+        text.header.tabs.treasure
+      }}</RouterLink>
     </nav>
 
     <span class="header__gap" />
@@ -81,11 +85,16 @@ onBeforeUnmount(() => {
           <circle cx="11" cy="11" r="6.4" />
           <path d="M16 16l4 4" />
         </svg>
-        <span class="header__search-text">搜索</span>
+        <span class="header__search-text">{{ text.header.search }}</span>
         <kbd>/</kbd>
       </button>
 
-      <button class="header__icon" type="button" :aria-label="isDark ? '切换到浅色' : '切换到深色'" @click="toggle">
+      <button
+        class="header__icon"
+        type="button"
+        :aria-label="isDark ? text.header.themeToLight : text.header.themeToDark"
+        @click="toggle"
+      >
         <svg
           v-if="isDark"
           viewBox="0 0 24 24"
@@ -113,7 +122,7 @@ onBeforeUnmount(() => {
       <button
         class="header__icon header__menu"
         type="button"
-        aria-label="打开菜单"
+        :aria-label="text.header.menu"
         :aria-expanded="menuOpen"
         @click="toggleMenu"
       >
@@ -124,17 +133,17 @@ onBeforeUnmount(() => {
 
       <Transition name="sheet">
         <div v-if="menuOpen" class="sheet">
-          <RouterLink class="sheet__link" to="/">开放图书馆</RouterLink>
-          <RouterLink class="sheet__link" to="/treasure">珍藏图书馆</RouterLink>
+          <RouterLink class="sheet__link" to="/">{{ text.header.tabs.open }}</RouterLink>
+          <RouterLink class="sheet__link" to="/treasure">{{ text.header.tabs.treasure }}</RouterLink>
 
-          <p class="sheet__label">单元</p>
+          <p class="sheet__label">{{ text.header.units }}</p>
           <RouterLink v-for="item in projects" :key="item.id" class="sheet__link" :to="item.href">
             {{ item.name }}
-            <span class="sheet__count">{{ item.chapters }} 章</span>
+            <span class="sheet__count">{{ text.header.chapters(item.chapters) }}</span>
           </RouterLink>
 
-          <a class="sheet__link sheet__link--out" href="https://github.com/GuohvLiu" target="_blank" rel="noreferrer">
-            GitHub
+          <a class="sheet__link sheet__link--out" :href="site.links.github" target="_blank" rel="noreferrer">
+            {{ text.footer.links.github }}
           </a>
         </div>
       </Transition>

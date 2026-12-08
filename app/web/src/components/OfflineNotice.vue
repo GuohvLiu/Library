@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { text } from "../config/text";
 
 const offline = ref(!navigator.onLine);
 
@@ -20,7 +21,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Transition name="offline">
-    <p v-if="offline" class="offline">当前离线，看到的是已经缓存过的章节</p>
+    <p v-if="offline" class="offline">{{ text.offline.notice }}</p>
   </Transition>
 </template>
 

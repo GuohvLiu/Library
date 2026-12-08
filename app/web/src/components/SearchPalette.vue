@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { loadSearchSources } from "../api/search";
+import { text } from "../config/text";
 import { useSearch } from "../composables/useSearch";
 import { lockScroll, unlockScroll } from "../composables/useScrollLock";
 import type { SearchHit, SearchSource } from "../types/content";
@@ -24,7 +25,9 @@ const hits = computed<SearchHit[]>(() => searchDocs(sources.value, keyword.value
 const parts = (text: string) => splitByPhrase(text, keyword.value);
 
 const pathOf = (hit: SearchHit) =>
-  hit.scope === "open" ? `${hit.volume} · 难度 ${hit.level}` : "夸克网盘 · 站外链接";
+  hit.scope === "open" ? text.search.path.open(hit.volume, hit.level) : text.search.path.treasure;
+
+const badgeOf = (hit: SearchHit) => (hit.scope === "treasure" ? text.search.badge.treasure : text.search.badge.open);
 
 async function ensureSources() {
   if (sources.value.length || loading.value) return;
@@ -35,7 +38,7 @@ async function ensureSources() {
   try {
     sources.value = await loadSearchSources();
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : "索引读取失败";
+    error.value = cause instanceof Error ? cause.message : text.search.error;
   } finally {
     loading.value = false;
   }
@@ -117,7 +120,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <Transition name="palette">
       <div v-if="isOpen" class="palette" @click.self="closeSearch">
-        <div class="palette__panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+        <div class="palette__panel" role="dialog" aria-modal="true" :aria-label="text.search.dialogLabel">
           <div class="palette__field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <circle cx="11" cy="11" r="6.4" />
@@ -128,14 +131,20 @@ onBeforeUnmount(() => {
               v-model="keyword"
               class="palette__input"
               type="text"
-              placeholder="搜书名、章节，或者正文里的词"
+              :placeholder="text.search.placeholder"
               autocomplete="off"
               spellcheck="false"
               @keydown.down.prevent="move(1)"
               @keydown.up.prevent="move(-1)"
               @keydown.enter.prevent="hits[active] && go(hits[active])"
             />
-            <button v-if="keyword" class="palette__clear" type="button" aria-label="清空" @click="keyword = ''">
+            <button
+              v-if="keyword"
+              class="palette__clear"
+              type="button"
+              :aria-label="text.search.clear"
+              @click="keyword = ''"
+            >
               ×
             </button>
             <kbd class="palette__kbd">Esc</kbd>
@@ -158,9 +167,7 @@ onBeforeUnmount(() => {
                       piece.text
                     }}</span>
                   </span>
-                  <span class="hit__badge" :class="{ 'is-treasure': hit.scope === 'treasure' }">{{
-                    hit.scope === "treasure" ? "资源" : "章节"
-                  }}</span>
+                  <span class="hit__badge" :class="{ 'is-treasure': hit.scope === 'treasure' }">{{ badgeOf(hit) }}</span>
                   <span class="hit__book">{{ hit.group }}</span>
                 </span>
                 <span class="hit__path">{{ pathOf(hit) }}</span>
@@ -173,17 +180,15 @@ onBeforeUnmount(() => {
             </li>
           </ul>
 
-          <p v-else-if="keyword && !loading" class="palette__note">
-            没有找到「{{ keyword }}」，换个词，或者只留两个字试试
-          </p>
+          <p v-else-if="keyword && !loading" class="palette__note">{{ text.search.empty(keyword) }}</p>
 
           <p v-else class="palette__note">
-            {{ loading ? "正在取索引…" : "试试 D1、额度、目录命名、代码块" }}
+            {{ loading ? text.search.loading : text.search.hint }}
           </p>
 
           <div class="palette__foot">
-            <span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span>
-            <span v-if="hits.length">{{ hits.length }} 条</span>
+            <span>{{ text.search.keys }}</span>
+            <span v-if="hits.length">{{ text.search.count(hits.length) }}</span>
           </div>
         </div>
       </div>

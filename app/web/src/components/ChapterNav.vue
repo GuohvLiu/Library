@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { RouterLink } from "vue-router";
+import { text } from "../config/text";
 import type { Book } from "../types/content";
 
 const props = defineProps<{
@@ -29,7 +30,7 @@ function toggle(order: number) {
 </script>
 
 <template>
-  <nav class="nav" aria-label="本书目录">
+  <nav class="nav" :aria-label="text.chapter.navLabel">
     <div v-for="item in book?.volumes ?? []" :key="item.order" class="nav__volume">
       <button type="button" class="nav__volume-title" :data-open="isOpen(item.order)" @click="toggle(item.order)">
         <span>{{ item.title }}</span>

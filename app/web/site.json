@@ -1,0 +1,28 @@
+{
+  "name": "Guohv 的图书馆",
+  "wordmark": "library",
+  "shortName": "library",
+  "description": "每个经验的积累都可以书写出一本厚重的书；零散的札记、深夜的复盘、踩过的坑与绕过的弯，终将在时间的沉淀中装订成册",
+  "metaDescription": "Guohv 的图书馆",
+  "lang": "zh-CN",
+  "author": "Guohv",
+  "since": "12.07",
+  "themeColor": {
+    "light": "#ffffff",
+    "dark": "#0d1015",
+    "brand": "#3b5bdb"
+  },
+  "themeStorageKey": "lib-theme",
+  "links": {
+    "github": "https://github.com/GuohvLiu",
+    "repo": "https://github.com/GuohvLiu/Library"
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC BY-NC-SA 4.0"
+  },
+  "serviceWorker": {
+    "version": "v1",
+    "offlineText": "离线，内容还没被缓存过。"
+  }
+}

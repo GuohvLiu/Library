@@ -1,12 +1,12 @@
 <template>
   <div class="not-found">
     <p class="not-found__code">404</p>
-    <h1 class="not-found__title">这页不在书架上</h1>
-    <p class="not-found__desc">链接可能被挪过位置。搜一下书名或章节名，或者回到首页重新找一遍。</p>
+    <h1 class="not-found__title">{{ text.notFound.title }}</h1>
+    <p class="not-found__desc">{{ text.notFound.desc }}</p>
 
     <div class="not-found__actions">
-      <button class="not-found__action" type="button" @click="openSearch()">搜一下</button>
-      <RouterLink class="not-found__action not-found__action--ghost" to="/">回到首页</RouterLink>
+      <button class="not-found__action" type="button" @click="openSearch()">{{ text.common.search }}</button>
+      <RouterLink class="not-found__action not-found__action--ghost" to="/">{{ text.common.home }}</RouterLink>
     </div>
 
     <p class="not-found__path">{{ route.fullPath }}</p>
@@ -16,13 +16,14 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 import { RouterLink, useRoute } from "vue-router";
+import { text } from "../config/text";
 import { useSearch } from "../composables/useSearch";
 import { setPageMeta } from "../utils/meta";
 
 const route = useRoute();
 const { openSearch } = useSearch();
 
-onMounted(() => setPageMeta("页面不存在 · library"));
+onMounted(() => setPageMeta(text.notFound.meta));
 </script>
 
 <style scoped lang="less">

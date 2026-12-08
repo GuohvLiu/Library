@@ -1,7 +1,9 @@
 // 手写的离线层：页面走网络优先，静态资源走缓存优先，内容数据两者兼顾
-const VERSION = "v1";
+// 版本号与离线兜底句由 vite 配置从 site.json 填进来
+const VERSION = "%SW_VERSION%";
 const SHELL = `shell-${VERSION}`;
 const CONTENT = `content-${VERSION}`;
+const OFFLINE_TEXT = "%SW_OFFLINE%";
 
 const SHELL_FILES = ["/", "/index.html", "/manifest.webmanifest", "/favicon.svg", "/icons/app-icon.svg"];
 
@@ -70,7 +72,7 @@ async function networkFirst(request, cacheName, fallbackKey) {
     const hit = await cache.match(fallbackKey ?? request);
     if (hit) return hit;
 
-    return new Response("离线，而且这份内容还没被缓存过。", {
+    return new Response(OFFLINE_TEXT, {
       status: 503,
       headers: { "content-type": "text/plain; charset=utf-8" }
     });

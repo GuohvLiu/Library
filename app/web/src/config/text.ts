@@ -1,0 +1,181 @@
+import { site } from "./site";
+
+// 界面文案只在这一份文件里出现：改字改这里，组件只负责摆位置
+const brand = site.wordmark;
+
+export const text = {
+  // 几个页面共用的动作和兜底句，别在各处再抄一遍
+  common: {
+    search: "搜一下",
+    home: "回到首页",
+    loading: "载入中",
+    readFailed: "内容读取失败"
+  },
+
+  header: {
+    tabs: {
+      open: "开放图书馆",
+      treasure: "珍藏图书馆"
+    },
+    search: "搜索",
+    menu: "打开菜单",
+    themeToDark: "切换到深色",
+    themeToLight: "切换到浅色",
+    units: "单元",
+    chapters: (count: number) => `${count} 章`
+  },
+
+  footer: {
+    tagline: site.name,
+    copyright: (year: number) => `© ${year} ${brand}`,
+    contentLicense: `内容以 ${site.license.content} 发布`,
+    hosting: "源码存放 Github | 托管于 Cloudflare",
+    links: {
+      github: "GitHub",
+      source: "源码"
+    }
+  },
+
+  home: {
+    // 两个页签共用这一段，改一次两边都变
+    hero: {
+      eyebrow: "开源 · 免登录 · 全站可读",
+      title: site.name,
+      desc: site.description
+    },
+    stats: {
+      categories: "个分类",
+      resources: "份资源",
+      books: "个经验",
+      chapters: "章成稿",
+      since: "建站"
+    },
+    section: {
+      open: "开放图书馆",
+      treasure: "珍藏图书馆",
+      updates: "最近更新"
+    },
+    meta: {
+      categories: (count: number) => `${count} 个分类`,
+      books: (count: number) => `${count} 个连载中`,
+      updates: (count: number) => `${count} 条`
+    },
+    empty: "还没有收录，等第一条进门。"
+  },
+
+  card: {
+    chapters: (count: number) => `${count} 章`,
+    units: (count: number) => `${count} 个`,
+    resources: (count: number) => `${count} 个资源`,
+    updated: (monthDay: string) => `${monthDay} 更新`,
+    pending: "待更新"
+  },
+
+  book: {
+    missingTitle: "没有这本书",
+    missingDesc: (project: string) =>
+      `路径里的「${project}」对不上书架上的任何一本。搜一下书名，或者回首页看看都有哪些。`,
+    meta: (chapters: number, status: string) => `${chapters} 章 · ${status}`,
+    title: {
+      loading: `载入中 · ${brand}`,
+      missing: `这本书不在书架上 · ${brand}`
+    }
+  },
+
+  chapter: {
+    toc: "目录",
+    crumbLabel: "位置",
+    pagerLabel: "章节翻页",
+    prev: "← 上一章",
+    next: "下一章 →",
+    asideToc: "本页目录",
+    navLabel: "本书目录",
+    closeToc: "关闭目录",
+    copy: "复制",
+    copied: "已复制",
+    copyHint: "按 Ctrl+C",
+    title: {
+      loading: `载入中 · ${brand}`,
+      missing: `页面不存在 · ${brand}`
+    },
+    missingBook: (project: string) => `书架上没有「${project}」这一本`,
+    notWritten: "这一章还没写，或者这一卷还没有内容",
+    fallback: "这一章还没写"
+  },
+
+  treasure: {
+    name: "珍藏图书馆",
+    empty: "这一类还没收东西，过几天再来。",
+    back: "回珍藏图书馆",
+    error: {
+      category: "分类读取失败",
+      resource: "资源读取失败"
+    },
+    title: {
+      missingCategory: `没有这个分类 · 珍藏图书馆`,
+      missingResource: `没有这份资源 · 珍藏图书馆`
+    }
+  },
+
+  pan: {
+    title: "夸克网盘",
+    sub: "免登录可下载",
+    code: "提取码",
+    open: "打开网盘",
+    copyUrl: "复制链接",
+    copyCode: "复制提取码",
+    // 复制成功后拼在"已复制"前面的短名，别拿按钮整句去拼
+    labels: {
+      url: "链接",
+      code: "提取码"
+    },
+    copied: (label: string) => `${label}已复制`,
+    copyFailed: "复制失败，手动选一下",
+    collected: (date: string) => `收录于 ${date}`
+  },
+
+  search: {
+    dialogLabel: "站内搜索",
+    placeholder: "搜书名、章节，或者正文里的词",
+    clear: "清空",
+    empty: (keyword: string) => `没有找到「${keyword}」，换个词，或者只留两个字试试`,
+    loading: "正在取索引…",
+    hint: "试试 D1、额度、目录命名、代码块",
+    keys: "↑ ↓ 选择 · Enter 打开 · Esc 关闭",
+    count: (total: number) => `${total} 条`,
+    error: "索引读取失败",
+    // 命中项右侧的小徽章，按来源区分
+    badge: {
+      open: "章节",
+      treasure: "资源"
+    },
+    path: {
+      open: (volume: string, level: string) => `${volume} · 难度 ${level}`,
+      treasure: "夸克网盘 · 站外链接"
+    }
+  },
+
+  notFound: {
+    title: "这页不在书架上",
+    desc: "链接可能被挪过位置。搜一下书名或章节名，或者回到首页重新找一遍。",
+    meta: `页面不存在 · ${brand}`
+  },
+
+  offline: {
+    notice: "当前离线，看到的是已经缓存过的章节"
+  },
+
+  // 章节正文里的演示组件，文字也归这里
+  demo: {
+    batch: {
+      title: "批量写入",
+      note: "点一次提交一批，两行一起成功，或者一起回滚",
+      batches: "批次",
+      rows: "写入行数",
+      empty: "还没提交过",
+      done: (round: number) => `第 ${round} 批：2 行写入成功`,
+      submit: "写入一批",
+      reset: "重置"
+    }
+  }
+};
