@@ -63,7 +63,7 @@ watch(
           <h1 class="page__title">{{ detail.title }}</h1>
           <p class="page__desc">{{ detail.summary }}</p>
 
-          <PanCard :resource="detail" />
+          <PanCard :resource="detail" :status="detail.linkStatus" />
 
           <div v-if="detail.html" class="md-body page__body" v-html="detail.html" />
         </template>

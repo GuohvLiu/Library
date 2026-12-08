@@ -10,6 +10,18 @@ const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const openDir = path.join(repoRoot, "content", "open");
 const treasureDir = path.join(repoRoot, "content", "treasure");
 const outputDir = path.join(repoRoot, "app", "web", "public", "content");
+const healthFile = path.join(treasureDir, "health.json");
+
+// 链接体检的结果由 Actions 每天写一次，构建时读进来贴到资源上
+async function readHealth() {
+  try {
+    const raw = JSON.parse(await readFile(healthFile, "utf8"));
+    return raw.links ?? {};
+  } catch {
+    // 还没跑过体检，谁都没验过，全部按有效算
+    return {};
+  }
+}
 
 // html: false 让原始 HTML 直接当文本输出，页面结构只能由约定的容器产生
 const md = new MarkdownIt({ html: false, linkify: true });
@@ -248,6 +260,7 @@ async function buildTreasure() {
   const sources = [];
   const entries = [];
   const takenIds = new Set();
+  const health = await readHealth();
 
   for (const dirName of await listDirs(treasureDir)) {
     const category = splitSegment(dirName);
@@ -275,6 +288,10 @@ async function buildTreasure() {
 
       const payload = await renderResource(path.join(categoryDir, fileName));
 
+      // 体检表里没有记录就是没验过，按有效显示
+      const linkStatus = health[`${id}/${resource.order}`]?.status === "dead" ? "dead" : "valid";
+      payload.linkStatus = linkStatus;
+
       await writeJson(path.join(outputDir, "treasure", id, `${resource.order}.json`), payload);
 
       resources.push({
@@ -283,7 +300,8 @@ async function buildTreasure() {
         summary: payload.summary,
         tags: payload.tags,
         updated: payload.updated,
-        panCode: payload.panCode
+        panCode: payload.panCode,
+        linkStatus
       });
 
       docs.push({

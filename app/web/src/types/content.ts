@@ -1,4 +1,6 @@
 // 站点分两棵树：开放馆是章书，珍藏馆是分类与资源
+import type { LinkStatus } from "../constants/status";
+
 export type Scope = "open" | "treasure";
 
 export interface ChapterMeta {
@@ -77,6 +79,7 @@ export interface ResourceItem {
   tags: string[];
   updated: string;
   panCode: string;
+  linkStatus: LinkStatus;
 }
 
 export interface Category extends CategoryCardData {
@@ -97,6 +100,7 @@ export interface Resource {
   tags: string[];
   updated: string;
   html: string;
+  linkStatus: LinkStatus;
 }
 
 interface SearchDocBase {

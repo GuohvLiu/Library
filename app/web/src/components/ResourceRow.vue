@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
+import { LINK_STATUS } from "../constants/status";
 import type { ResourceItem } from "../types/content";
 
 defineProps<{ item: ResourceItem; category: string }>();
@@ -11,6 +12,7 @@ defineProps<{ item: ResourceItem; category: string }>();
       <span class="res__line">
         <span class="res__name">{{ item.title }}</span>
         <span class="res__code">{{ item.panCode }}</span>
+        <span v-if="item.linkStatus === 'dead'" class="res__status">{{ LINK_STATUS.dead.label }}</span>
       </span>
       <span class="res__note">{{ item.summary }}</span>
     </span>
@@ -81,6 +83,16 @@ defineProps<{ item: ResourceItem; category: string }>();
   border-radius: 5px;
   color: var(--lib-color-text-muted);
   font-family: var(--lib-font-mono);
+  font-size: 10.5px;
+}
+
+// 失效的那条在列表里就标出来，读者不用点进去才发现
+.res__status {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background-color: var(--lib-color-warn-soft);
+  color: var(--lib-color-warn);
   font-size: 10.5px;
 }
 

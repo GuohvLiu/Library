@@ -14,8 +14,8 @@ export const text = {
 
   header: {
     tabs: {
-      open: "开放图书馆",
-      treasure: "珍藏图书馆"
+      open: "开放馆",
+      treasure: "珍藏馆"
     },
     search: "搜索",
     menu: "打开菜单",
@@ -51,8 +51,8 @@ export const text = {
       since: "建站"
     },
     section: {
-      open: "开放图书馆",
-      treasure: "珍藏图书馆",
+      open: "开放馆",
+      treasure: "珍藏馆",
       updates: "最近更新"
     },
     meta: {
