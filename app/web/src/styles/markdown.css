@@ -91,6 +91,40 @@
   border-radius: var(--lib-radius-sm);
 }
 
+/* 表格：圆角外框、表头淡底、只留横线，窄屏横向滚，不折成一片 */
+.md-body .md-table {
+  margin: 0 0 22px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: var(--lib-radius-sm);
+  overflow-x: auto;
+}
+
+.md-body .md-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.md-body .md-table th,
+.md-body .md-table td {
+  padding: 11px 16px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.md-body .md-table th {
+  background-color: var(--lib-color-bg-soft);
+  color: var(--lib-color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.md-body .md-table tr + tr td {
+  border-top: 1px solid var(--lib-color-line);
+}
+
 /* 跳到锚点时给吸顶栏让位，标题不贴在栏底下 */
 .md-body :is(h2, h3, h4) {
   scroll-margin-top: calc(var(--lib-header-height) + 16px);
@@ -119,6 +153,7 @@
 }
 
 .md-compare__col {
+  align-self: start;
   padding: 14px 16px;
   border-radius: var(--lib-radius-sm);
   background-color: var(--lib-color-bg-soft);

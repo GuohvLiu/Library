@@ -267,6 +267,16 @@ function mountDemos() {
   });
 }
 
+// 复制按钮的字也归文案表，构建产物里只留空壳，挂载后补上
+function labelCopy() {
+  const scope = bodyRef.value;
+  if (!scope) return;
+
+  scope.querySelectorAll<HTMLButtonElement>(".md-code__copy").forEach((button) => {
+    button.textContent = text.chapter.copy;
+  });
+}
+
 // 章节一换，v-html 会把旧节点整片替换掉，先卸掉应用再让 Vue 动 DOM
 function unmountDemos() {
   demoApps.splice(0).forEach((app) => app.unmount());
@@ -302,6 +312,7 @@ async function load() {
     await nextTick();
     collectToc();
     mountDemos();
+    labelCopy();
     pickActive();
   } catch (cause) {
     // 产物里的 html 兜底和真缺文件在这里分开讲，别的错误原样透出

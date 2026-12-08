@@ -150,7 +150,7 @@ const checkedText = () => (props.resource.updated ? text.pan.collected(props.res
     color: var(--lib-color-text-muted);
 
     &::before {
-      background-color: #2f9e6b;
+      background-color: var(--lib-color-ok);
     }
   }
 

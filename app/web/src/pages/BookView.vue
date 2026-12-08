@@ -14,11 +14,13 @@
     </template>
 
     <template v-else>
-      <header class="book__head">
-        <h1 class="book__title">{{ book ? book.name : text.common.loading }}</h1>
-        <p v-if="book" class="book__desc">{{ book.summary }}</p>
-        <p v-if="book" class="book__meta">{{ text.book.meta(book.chapters, bookStatusLabel(book.status)) }}</p>
-      </header>
+      <PageHead :tone="book ? bookStatusTone(book.status) : undefined">
+        <template #title>{{ book ? book.name : text.common.loading }}</template>
+        <template v-if="book" #summary>{{ book.summary }}</template>
+        <template v-if="book" #meta>
+          {{ text.book.meta(book.volumes.length, book.chapters, bookStatusLabel(book.status)) }}
+        </template>
+      </PageHead>
 
       <p v-if="error" class="book__error">{{ error }}</p>
 
@@ -45,9 +47,10 @@
 import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { hasProject, loadBook } from "../api/open";
+import PageHead from "../components/PageHead.vue";
 import { site } from "../config/site";
 import { text } from "../config/text";
-import { bookStatusLabel } from "../constants/status";
+import { bookStatusLabel, bookStatusTone } from "../constants/status";
 import { useSearch } from "../composables/useSearch";
 import { setPageMeta } from "../utils/meta";
 import type { Book } from "../types/content";
@@ -99,12 +102,6 @@ onMounted(async () => {
   line-height: 1.75;
 }
 
-.book__meta {
-  margin-top: 10px;
-  color: var(--lib-color-text-muted);
-  font-size: 12px;
-}
-
 .book__code {
   color: var(--lib-color-primary-strong);
   font-family: var(--lib-font-mono);
@@ -153,7 +150,7 @@ onMounted(async () => {
 }
 
 .book__volumes {
-  margin-top: 44px;
+  margin-top: 32px;
 }
 
 .volume + .volume {
@@ -161,35 +158,44 @@ onMounted(async () => {
 }
 
 .volume__title {
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--lib-color-line);
+  padding-bottom: 12px;
   font-size: 13px;
   font-weight: 600;
   color: var(--lib-color-text-secondary);
 }
 
+// 章多，铺成格子，一屏能看完，别一路往下拉
 .volume__list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .volume__link {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 11px 8px;
-  border-bottom: 1px solid var(--lib-color-line);
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: var(--lib-radius-sm);
   font-size: 14px;
-  transition: background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 
   &:hover {
+    border-color: var(--lib-color-primary-line);
     background-color: var(--lib-color-bg-soft);
   }
 }
 
 .volume__order {
   flex: none;
-  width: 24px;
+  width: 14px;
   color: var(--lib-color-text-muted);
   font-family: var(--lib-font-mono);
   font-size: 11.5px;
@@ -206,6 +212,18 @@ onMounted(async () => {
   font-size: var(--lib-font-size-sm);
 }
 
+@media (max-width: 1100px) {
+  .volume__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .volume__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 767px) {
   .book {
     padding: 40px 16px 64px;
@@ -216,14 +234,22 @@ onMounted(async () => {
   }
 
   .book__volumes {
-    margin-top: 32px;
+    margin-top: 24px;
   }
 
-  // 手机上一行要够高才好点
+  // 窄屏一行放两个太挤，改成单列，格子也要够高才好点
+  .volume__list {
+    gap: 6px;
+  }
+
   .volume__link {
-    gap: 10px;
-    padding: 13px 8px;
-    font-size: 14.5px;
+    height: 46px;
+  }
+}
+
+@media (max-width: 639px) {
+  .volume__list {
+    grid-template-columns: 1fr;
   }
 }
 </style>

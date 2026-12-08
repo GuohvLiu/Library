@@ -33,7 +33,7 @@ export default function codeBlocks(md) {
     return (
       `<figure class="md-code">\n` +
       `<figcaption class="md-code__bar">${file}${badge}` +
-      `<button class="md-code__copy" type="button">复制</button></figcaption>\n` +
+      `<button class="md-code__copy" type="button"></button></figcaption>\n` +
       `<pre class="md-code__body"><code class="language-${lang || "text"}">\n${lines}\n</code></pre>\n` +
       `</figure>\n`
     );

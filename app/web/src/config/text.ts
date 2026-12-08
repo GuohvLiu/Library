@@ -75,7 +75,8 @@ export const text = {
     missingTitle: "没有这本书",
     missingDesc: (project: string) =>
       `路径里的「${project}」对不上书架上的任何一本。搜一下书名，或者回首页看看都有哪些。`,
-    meta: (chapters: number, status: string) => `${chapters} 章 · ${status}`,
+    meta: (volumes: number, chapters: number, status: string) =>
+      `${volumes} 卷 · ${chapters} 章 · ${status}`,
     title: {
       loading: `载入中 · ${brand}`,
       missing: `这本书不在书架上 · ${brand}`
@@ -107,6 +108,7 @@ export const text = {
     name: "珍藏馆",
     empty: "这一类还没收东西，过几天再来。",
     back: "回珍藏馆",
+    meta: (count: number) => `${count} 份资源`,
     error: {
       category: "分类读取失败",
       resource: "资源读取失败"

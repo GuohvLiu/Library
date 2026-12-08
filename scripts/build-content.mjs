@@ -28,6 +28,10 @@ const md = new MarkdownIt({ html: false, linkify: true });
 md.use(containers);
 md.use(codeBlocks);
 
+// 表格外面套一层容器：窄屏能横向滚，圆角也才裁得住表头底色
+md.renderer.rules.table_open = () => '<div class="md-table">\n<table>\n';
+md.renderer.rules.table_close = () => "</table>\n</div>\n";
+
 const SEGMENT = /^(\d{2})-(.+)$/;
 
 function splitSegment(name) {
@@ -120,7 +124,7 @@ function toPlainText(html) {
     .trim();
 }
 
-async function buildBook(projectId, bookDir, manifest) {
+async function buildBook(projectId, bookDir, manifest, dirOrder) {
   const volumeNames = (await readdir(bookDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
@@ -179,6 +183,14 @@ async function buildBook(projectId, bookDir, manifest) {
     .at(-1) ?? "";
 
   const book = { ...manifest, chapters: total, updatedAt: newest, volumes };
+  const card = { ...manifest, chapters: total, updatedAt: newest };
+
+  // 目录名带序号就以目录为准，没带就看 manifest，两处都没写就排到最后
+  const order = dirOrder ?? manifest.order;
+  if (order !== undefined) {
+    book.order = order;
+    card.order = order;
+  }
 
   await writeJson(path.join(outputDir, "open", projectId, "book.json"), book);
 
@@ -199,15 +211,18 @@ async function buildBook(projectId, bookDir, manifest) {
     }))
   );
 
-  return { card: { ...manifest, chapters: total, updatedAt: newest }, items };
+  return { card, items };
 }
 
 // 每条线最多两条，剩下按日期排，免得一家的新内容把整列占满
 function pickUpdates(entries, perGroup = 2, limit = 5) {
   const latest = new Map();
+  // 先按日期倒序再挑，否则拿到的是「排在前面的两条」而不是「最新两条」
+  const sorted = entries
+    .filter((entry) => entry.date)
+    .sort((left, right) => right.date.localeCompare(left.date));
 
-  for (const entry of entries) {
-    if (!entry.date) continue;
+  for (const entry of sorted) {
     const picked = latest.get(entry.project) ?? [];
     if (picked.length < perGroup) picked.push(entry);
     latest.set(entry.project, picked);
@@ -221,11 +236,26 @@ function pickUpdates(entries, perGroup = 2, limit = 5) {
 
 async function buildOpen() {
   const built = [];
+  const takenIds = new Set();
 
-  for (const projectId of await listDirs(openDir)) {
-    const bookDir = path.join(openDir, projectId);
-    const manifest = JSON.parse(await readFile(path.join(bookDir, "manifest.json"), "utf8"));
-    built.push(await buildBook(projectId, bookDir, manifest));
+  for (const dirName of await listDirs(openDir)) {
+    const bookDir = path.join(openDir, dirName);
+    const manifestFile = path.join(bookDir, "manifest.json");
+    const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+
+    // 地址只认 manifest 里的 id，目录名怎么改都不会让书搬家
+    const id = requireField(manifestFile, manifest, "id");
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
+      throw new Error(`书 id 不合法：${id}（${dirName}），只能用小写字母、数字和连字符`);
+    }
+    if (takenIds.has(id)) {
+      throw new Error(`书 id 重复：${id}（${dirName}），换一个再来`);
+    }
+    takenIds.add(id);
+
+    // 目录名前面的两位序号只用来排序，剥不出来就交给 manifest
+    const dirOrder = SEGMENT.test(dirName) ? Number(SEGMENT.exec(dirName)[1]) : undefined;
+    built.push(await buildBook(id, bookDir, manifest, dirOrder));
   }
 
   // 卡片顺序由 manifest 的 order 决定，数字小的在前；没写的排在最后

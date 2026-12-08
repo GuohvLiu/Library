@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { loadCategory, loadResource } from "../api/treasure";
+import PageHead from "../components/PageHead.vue";
 import PanCard from "../components/PanCard.vue";
 import SideList from "../components/SideList.vue";
 import { text } from "../config/text";
@@ -60,8 +61,10 @@ watch(
         </nav>
 
         <template v-if="detail">
-          <h1 class="page__title">{{ detail.title }}</h1>
-          <p class="page__desc">{{ detail.summary }}</p>
+          <PageHead>
+            <template #title>{{ detail.title }}</template>
+            <template #summary>{{ detail.summary }}</template>
+          </PageHead>
 
           <PanCard :resource="detail" :status="detail.linkStatus" />
 
@@ -107,20 +110,6 @@ watch(
 
 .crumb__sep {
   opacity: 0.5;
-}
-
-.page__title {
-  font-size: 26px;
-  font-weight: 660;
-  letter-spacing: -0.02em;
-}
-
-.page__desc {
-  max-width: 34em;
-  margin-top: 8px;
-  color: var(--lib-color-text-secondary);
-  font-size: 13.5px;
-  line-height: 1.75;
 }
 
 .page__body {

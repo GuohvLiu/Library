@@ -2,6 +2,7 @@
 import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { loadCategory } from "../api/treasure";
+import PageHead from "../components/PageHead.vue";
 import ResourceRow from "../components/ResourceRow.vue";
 import { text } from "../config/text";
 import type { Category } from "../types/content";
@@ -32,8 +33,11 @@ onMounted(async () => {
     </nav>
 
     <template v-if="detail">
-      <h1 class="page__title">{{ detail.name }}</h1>
-      <p class="page__desc">{{ detail.summary }}</p>
+      <PageHead>
+        <template #title>{{ detail.name }}</template>
+        <template #summary>{{ detail.summary }}</template>
+        <template #meta>{{ text.treasure.meta(detail.resources.length) }}</template>
+      </PageHead>
 
       <div class="list">
         <ResourceRow v-for="item in detail.resources" :key="item.order" :item="item" :category="detail.id" />
@@ -78,23 +82,9 @@ onMounted(async () => {
   color: var(--lib-color-text-secondary);
 }
 
-.page__title {
-  font-size: 26px;
-  font-weight: 660;
-  letter-spacing: -0.02em;
-}
-
-.page__desc {
-  max-width: 36em;
-  margin-top: 8px;
-  color: var(--lib-color-text-secondary);
-  font-size: 13.5px;
-  line-height: 1.75;
-}
-
+// 列表只留每一行自己的下边线，顶部那条由标题区收尾，避免两条贴在一起
 .list {
-  margin-top: 22px;
-  border-top: 1px solid var(--lib-color-line);
+  margin-top: 26px;
 }
 
 .page__empty,
