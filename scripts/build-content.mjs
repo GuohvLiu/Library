@@ -193,6 +193,23 @@ async function buildBook(projectId, bookDir, manifest) {
   return { card: { ...manifest, chapters: total, updatedAt: newest }, items };
 }
 
+// 每条线最多两条，剩下按日期排，免得一家的新内容把整列占满
+function pickUpdates(entries, perGroup = 2, limit = 5) {
+  const latest = new Map();
+
+  for (const entry of entries) {
+    if (!entry.date) continue;
+    const picked = latest.get(entry.project) ?? [];
+    if (picked.length < perGroup) picked.push(entry);
+    latest.set(entry.project, picked);
+  }
+
+  return [...latest.values()]
+    .flat()
+    .sort((left, right) => right.date.localeCompare(left.date))
+    .slice(0, limit);
+}
+
 async function buildOpen() {
   const built = [];
 
@@ -207,19 +224,8 @@ async function buildOpen() {
     .map((item) => item.card)
     .sort((left, right) => (left.order ?? 99) - (right.order ?? 99));
 
-  // 最近更新按书轮流取，每本最多两条，免得一本书的新章节把整列占满
-  const latest = new Map();
-  for (const item of built.flatMap((entry) => entry.items)) {
-    if (!item.date) continue;
-    const picked = latest.get(item.project) ?? [];
-    if (picked.length < 2) picked.push(item);
-    latest.set(item.project, picked);
-  }
-
-  const updates = [...latest.values()]
-    .flat()
-    .sort((left, right) => right.date.localeCompare(left.date))
-    .slice(0, 5);
+  // 最近更新按书轮流取，规则见 pickUpdates
+  const updates = pickUpdates(built.flatMap((entry) => entry.items));
 
   await writeJson(path.join(outputDir, "open", "index.json"), {
     updatedAt: toDateText(new Date()),
@@ -241,6 +247,7 @@ async function buildOpen() {
 async function buildTreasure() {
   const cards = [];
   const sources = [];
+  const entries = [];
   const takenIds = new Set();
 
   for (const dirName of await listDirs(treasureDir)) {
@@ -289,6 +296,13 @@ async function buildTreasure() {
         href: `/treasure/${id}/${resource.order}`,
         text: toPlainText(payload.html) || payload.summary
       });
+
+      entries.push({
+        date: payload.updated,
+        title: payload.title,
+        project: manifest.name,
+        href: `/treasure/${id}/${resource.order}`
+      });
     }
 
     const updatedAt = resources
@@ -332,7 +346,8 @@ async function buildTreasure() {
 
   await writeJson(path.join(outputDir, "treasure", "index.json"), {
     updatedAt: toDateText(new Date()),
-    categories: cards
+    categories: cards,
+    updates: pickUpdates(entries)
   });
 
   return { cards, sources };

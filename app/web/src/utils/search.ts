@@ -33,14 +33,42 @@ function countIn(text: string, gram: string, cap: number): number {
 
 const WEIGHT = { title: 60, group: 8, summary: 14, text: 2 };
 const SNIPPET_LENGTH = 58;
+const BREAKS = "，。；：！？、";
+const LEASH = 12;
+
+// 截断线落在词中间会读成错字，起点往后挪到最近的标点，最多让出十几个字
+function snapStart(text: string, from: number, ceiling: number): number {
+  const stop = Math.min(from + LEASH, ceiling);
+
+  for (let at = from; at < stop; at += 1) {
+    if (BREAKS.includes(text[at])) return at + 1;
+  }
+
+  return from;
+}
+
+// 终点后面紧跟着标点就顺手带上，读起来是整句收尾
+function snapEnd(text: string, to: number): number {
+  const stop = Math.min(to + LEASH, text.length);
+
+  for (let at = to; at < stop; at += 1) {
+    if (BREAKS.includes(text[at])) return at + 1;
+  }
+
+  return to;
+}
 
 function cutSnippet(text: string, seed: number): string {
-  if (seed < 0) return text.slice(0, SNIPPET_LENGTH) + (text.length > SNIPPET_LENGTH ? "…" : "");
+  if (seed < 0) {
+    const end = snapEnd(text, SNIPPET_LENGTH);
+    return text.slice(0, end) + (end < text.length ? "…" : "");
+  }
 
-  const start = Math.max(0, seed - 18);
-  const piece = text.slice(start, start + SNIPPET_LENGTH);
+  const from = Math.max(0, seed - 18);
+  const start = from > 0 ? snapStart(text, from, seed) : 0;
+  const end = snapEnd(text, start + SNIPPET_LENGTH);
 
-  return `${start > 0 ? "…" : ""}${piece}${start + SNIPPET_LENGTH < text.length ? "…" : ""}`;
+  return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
 }
 
 export function searchDocs(sources: SearchSource[], keyword: string, limit = 8): SearchHit[] {

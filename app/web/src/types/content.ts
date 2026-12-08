@@ -86,6 +86,7 @@ export interface Category extends CategoryCardData {
 export interface TreasureIndex {
   updatedAt: string;
   categories: CategoryCardData[];
+  updates: UpdateItem[];
 }
 
 export interface Resource {

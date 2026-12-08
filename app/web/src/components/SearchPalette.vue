@@ -24,7 +24,7 @@ const hits = computed<SearchHit[]>(() => searchDocs(sources.value, keyword.value
 const parts = (text: string) => splitByPhrase(text, keyword.value);
 
 const pathOf = (hit: SearchHit) =>
-  hit.scope === "open" ? `${hit.volume} · 难度 ${hit.level}` : `珍藏 · ${hit.category}`;
+  hit.scope === "open" ? `${hit.volume} · 难度 ${hit.level}` : "夸克网盘 · 站外链接";
 
 async function ensureSources() {
   if (sources.value.length || loading.value) return;
@@ -158,6 +158,9 @@ onBeforeUnmount(() => {
                       piece.text
                     }}</span>
                   </span>
+                  <span class="hit__badge" :class="{ 'is-treasure': hit.scope === 'treasure' }">{{
+                    hit.scope === "treasure" ? "资源" : "章节"
+                  }}</span>
                   <span class="hit__book">{{ hit.group }}</span>
                 </span>
                 <span class="hit__path">{{ pathOf(hit) }}</span>
@@ -302,8 +305,24 @@ onBeforeUnmount(() => {
   font-weight: 560;
 }
 
-.hit__book {
+.hit__badge {
+  flex: none;
   margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--lib-color-line);
+  border-radius: 5px;
+  color: var(--lib-color-text-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+
+  &.is-treasure {
+    border-color: transparent;
+    color: var(--lib-color-primary);
+    background-color: var(--lib-color-primary-soft);
+  }
+}
+
+.hit__book {
   flex: none;
   color: var(--lib-color-text-muted);
   font-size: 11.5px;

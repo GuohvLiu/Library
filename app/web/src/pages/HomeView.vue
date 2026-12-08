@@ -46,6 +46,9 @@ const stats = computed(() =>
 
 const points = computed(() => (isTreasure.value ? resourceTotal.value : chapterTotal.value));
 
+// 两个页签最近更新共用一段列表，取哪棵树跟着页签走
+const updates = computed(() => (isTreasure.value ? treasureIndex.value?.updates : openIndex.value?.updates) ?? []);
+
 const dateText = (date: string) => {
   const [, month, day] = date.split("-");
   return month && day ? `${month}.${day}` : date;
@@ -84,33 +87,32 @@ watch(
   />
 
   <section v-if="isTreasure" class="section">
-    <SectionHead title="珍藏分类" :meta="`${treasureIndex?.categories.length ?? 0} 个分类`" />
+    <SectionHead title="珍藏图书馆" :meta="`${treasureIndex?.categories.length ?? 0} 个分类`" />
     <p v-if="error" class="section__error">{{ error }}</p>
     <div v-else class="grid">
       <CategoryCard v-for="item in treasureIndex?.categories ?? []" :key="item.id" :category="item" />
     </div>
   </section>
 
-  <template v-else>
-    <section id="projects" class="section">
-      <SectionHead title="开放图书馆" :meta="`${openIndex?.projects.length ?? 0} 个连载中`" />
-      <p v-if="error" class="section__error">{{ error }}</p>
-      <div v-else class="grid">
-        <BookCard v-for="item in openIndex?.projects ?? []" :key="item.id" :project="item" />
-      </div>
-    </section>
+  <section v-else id="projects" class="section">
+    <SectionHead title="开放图书馆" :meta="`${openIndex?.projects.length ?? 0} 个连载中`" />
+    <p v-if="error" class="section__error">{{ error }}</p>
+    <div v-else class="grid">
+      <BookCard v-for="item in openIndex?.projects ?? []" :key="item.id" :project="item" />
+    </div>
+  </section>
 
-    <section class="section">
-      <SectionHead title="最近更新" />
-      <div class="rows">
-        <RouterLink v-for="item in openIndex?.updates ?? []" :key="item.href" class="row" :to="item.href">
-          <span class="row__date">{{ dateText(item.date) }}</span>
-          <span class="row__title">{{ item.title }}</span>
-          <span class="row__project">{{ item.project }}</span>
-        </RouterLink>
-      </div>
-    </section>
-  </template>
+  <section class="section">
+    <SectionHead title="最近更新" :meta="`${updates.length} 条`" />
+    <div v-if="updates.length" class="rows">
+      <RouterLink v-for="item in updates" :key="item.href" class="row" :to="item.href">
+        <span class="row__date">{{ dateText(item.date) }}</span>
+        <span class="row__title">{{ item.title }}</span>
+        <span class="row__project">{{ item.project }}</span>
+      </RouterLink>
+    </div>
+    <p v-else class="section__error">还没有收录，等第一条进门。</p>
+  </section>
 </template>
 
 <style scoped lang="less">
