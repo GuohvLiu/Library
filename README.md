@@ -113,7 +113,7 @@ library/
 │   ├── open/                 书稿：manifest + 卷目录 + 章 md
 │   └── treasure/             资源：分类 manifest + 资源 md + health.json
 ├── scripts/                  内容构建、Markdown 渲染、链接体检
-├── docs/                     部署说明、设计取舍、设计样张、页面截图
+├── docs/                     部署说明、设计取舍、页面截图
 ├── assets/brand/             标识源文件与品牌展示页
 └── package.json              根，只做编排
 ```
