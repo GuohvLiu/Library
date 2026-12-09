@@ -14,7 +14,7 @@ defineProps<{ item: ResourceItem; category: string }>();
         <span class="res__code">{{ item.panCode }}</span>
         <span v-if="item.linkStatus === 'dead'" class="res__status">{{ LINK_STATUS.dead.label }}</span>
       </span>
-      <span class="res__note">{{ item.summary }}</span>
+      <span v-if="item.summary" class="res__note">{{ item.summary }}</span>
     </span>
 
     <span class="res__go">

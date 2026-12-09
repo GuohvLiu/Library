@@ -1,0 +1,8 @@
+{
+  "id": "pan-sync",
+  "order": 2,
+  "name": "免服务器网盘共享爬虫实操",
+  "summary": "把百度网盘当仓库，脚本列目录、建分享、生成条目，全程挂在 GitHub Actions 上跑，不租服务器。",
+  "tags": ["百度网盘", "Actions"],
+  "status": "连载中"
+}

@@ -63,7 +63,7 @@ watch(
         <template v-if="detail">
           <PageHead>
             <template #title>{{ detail.title }}</template>
-            <template #summary>{{ detail.summary }}</template>
+            <template v-if="detail.summary" #summary>{{ detail.summary }}</template>
           </PageHead>
 
           <PanCard :resource="detail" :status="detail.linkStatus" />

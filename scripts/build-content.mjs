@@ -101,7 +101,8 @@ async function renderResource(file) {
 
   return {
     title: requireField(file, data, "title"),
-    summary: requireField(file, data, "summary"),
+    // 摘要可以空着：卡片上少一行字，搜索那头由构建拼兜底文本
+    summary: String(data.summary ?? "").trim(),
     panUrl: requireField(file, data, "panUrl"),
     panCode: requireField(file, data, "panCode"),
     tags: readTags(data.tags),
@@ -342,13 +343,19 @@ async function buildTreasure() {
         linkStatus
       });
 
+      // 条目可以不写摘要：书名、格式、分类拼一句兜底文本，只进搜索，不写回文件
+      const bodyText = toPlainText(payload.html);
+      const summaryText =
+        payload.summary ||
+        [payload.title, payload.format, manifest.name, ...payload.tags].filter(Boolean).join(" · ");
+
       docs.push({
         id: `${id}/${resource.order}`,
         scope: "treasure",
         title: payload.title,
-        summary: payload.summary,
+        summary: summaryText,
         href: `/treasure/${id}/${resource.order}`,
-        text: toPlainText(payload.html) || payload.summary
+        text: bodyText || summaryText
       });
 
       entries.push({
