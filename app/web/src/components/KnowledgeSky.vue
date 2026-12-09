@@ -52,6 +52,56 @@ function random(seed: number) {
   };
 }
 
+// 星座走一条折线：先向右探，再下探一个谷，翻上去，然后长段斜落，末了带一个小回勾
+const SKY_PATH: Array<[number, number]> = [
+  [0.0, 0.06],
+  [0.13, 0.04],
+  [0.21, 0.12],
+  [0.33, 0.22],
+  [0.37, 0.14],
+  [0.45, 0.04],
+  [0.48, 0.2],
+  [0.47, 0.48],
+  [0.42, 0.56],
+  [0.58, 0.54],
+  [0.75, 0.44],
+  [0.96, 0.34],
+  [0.98, 0.54],
+  [0.96, 0.78],
+  [0.9, 0.92],
+  [1.0, 0.86]
+];
+
+// 折线各段的长度先摊平，亮星才能按等距落在线上，不会挤在拐角
+function pathLengths() {
+  const total = [0];
+  for (let index = 1; index < SKY_PATH.length; index += 1) {
+    const [x0, y0] = SKY_PATH[index - 1];
+    const [x1, y1] = SKY_PATH[index];
+    total.push(total[index - 1] + Math.hypot(x1 - x0, y1 - y0));
+  }
+  return total;
+}
+
+// 按 0 到 1 的进度取折线上的点，落在哪一段就在哪一段里插值
+function pointAt(progress: number, lengths: number[]) {
+  const end = lengths[lengths.length - 1];
+  const target = Math.min(Math.max(progress, 0), 1) * end;
+
+  for (let index = 1; index < lengths.length; index += 1) {
+    if (target > lengths[index]) continue;
+
+    const span = lengths[index] - lengths[index - 1] || 1;
+    const step = (target - lengths[index - 1]) / span;
+    const [x0, y0] = SKY_PATH[index - 1];
+    const [x1, y1] = SKY_PATH[index];
+    return { x: x0 + (x1 - x0) * step, y: y0 + (y1 - y0) * step };
+  }
+
+  const [x, y] = SKY_PATH[SKY_PATH.length - 1];
+  return { x, y };
+}
+
 function buildSky() {
   bright.length = 0;
   dim.length = 0;
@@ -59,33 +109,16 @@ function buildSky() {
   const next = random(20261207);
   const count = Math.min(Math.max(props.points, 3), 12);
 
-  // 星座拆两条臂：主臂从左上斜向右下，副臂从中段分叉出去，横竖都撑得开
   const spanX = props.to - props.from;
   const spanY = props.bottom - props.top;
-  const mainCount = Math.max(2, Math.ceil(count * 0.6));
-  const branchCount = count - mainCount;
+  const lengths = pathLengths();
 
   for (let index = 0; index < count; index += 1) {
-    const onMain = index < mainCount;
-    const step = onMain
-      ? mainCount === 1
-        ? 0.5
-        : index / (mainCount - 1)
-      : branchCount <= 1
-        ? 0.6
-        : (index - mainCount) / (branchCount - 1);
-
-    const x = onMain
-      ? props.from + step * spanX * 0.74 + Math.sin(step * Math.PI * 1.9 + 0.5) * 0.055
-      : props.from + spanX * (0.36 + step * 0.62) + Math.sin(step * Math.PI * 1.3) * 0.045;
-
-    const y = onMain
-      ? props.top + step * spanY * 0.58 + Math.cos(step * Math.PI * 1.4 + 0.9) * 0.1
-      : props.top + spanY * (0.62 + step * 0.34) + Math.cos(step * Math.PI * 1.6 + 2.1) * 0.06;
+    const point = pointAt(count === 1 ? 0.5 : index / (count - 1), lengths);
 
     bright.push({
-      x: x + (next() - 0.5) * 0.035,
-      y: y + (next() - 0.5) * 0.035,
+      x: props.from + point.x * spanX + (next() - 0.5) * 0.012,
+      y: props.top + point.y * spanY + (next() - 0.5) * 0.012,
       radius: 2 + next() * 0.9,
       phase: next() * Math.PI * 2,
       speed: 0.55 + next() * 0.6,
@@ -171,7 +204,7 @@ function paint(seconds: number) {
 
   ctx.clearRect(0, 0, width, height);
 
-  // 星座连线：相邻两颗必连，每隔一颗补一根长线，形状不至于太规整
+  // 星座连线：顺着折线一颗接一颗，拐角自然露出来
   ctx.strokeStyle = palette.line;
   ctx.lineWidth = 1;
   ctx.globalAlpha = 0.72 + Math.sin(seconds * 0.4) * 0.22;
@@ -183,13 +216,6 @@ function paint(seconds: number) {
 
     const next = position(bright[index + 1], seconds);
     ctx.lineTo(next.x, next.y);
-
-    const far = bright[index + 3];
-    if (index % 2 === 0 && far && Math.abs(far.x - bright[index].x) + Math.abs(far.y - bright[index].y) < 0.62) {
-      const target = position(far, seconds);
-      ctx.moveTo(from.x, from.y);
-      ctx.lineTo(target.x, target.y);
-    }
   }
 
   ctx.stroke();

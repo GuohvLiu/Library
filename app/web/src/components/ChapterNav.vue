@@ -11,21 +11,21 @@ const props = defineProps<{
   chapter: number;
 }>();
 
-const open = ref<number[]>([]);
+// 抽屉只能开一个：进章节时展开当前卷，之后点哪卷就换成哪卷
+const open = ref<number | null>(null);
 
-// 换章时只展开当前卷，用户手点开的其余卷不动
 watch(
   () => props.volume,
   (value) => {
-    open.value = [value];
+    open.value = value;
   },
   { immediate: true }
 );
 
-const isOpen = (order: number) => open.value.includes(order);
+const isOpen = (order: number) => open.value === order;
 
 function toggle(order: number) {
-  open.value = isOpen(order) ? open.value.filter((item) => item !== order) : [...open.value, order];
+  open.value = isOpen(order) ? null : order;
 }
 </script>
 

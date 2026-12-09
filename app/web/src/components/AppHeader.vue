@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
           <path d="M16 16l4 4" />
         </svg>
         <span class="header__search-text">{{ text.header.search }}</span>
-        <kbd>/</kbd>
+        <kbd>{{ text.header.searchKey }}</kbd>
       </button>
 
       <button
@@ -136,7 +136,7 @@ onBeforeUnmount(() => {
           <RouterLink class="sheet__link" to="/">{{ text.header.tabs.open }}</RouterLink>
           <RouterLink class="sheet__link" to="/treasure">{{ text.header.tabs.treasure }}</RouterLink>
 
-          <p class="sheet__label">{{ text.header.units }}</p>
+          <p class="sheet__label">{{ text.header.shelf }}</p>
           <RouterLink v-for="item in projects" :key="item.id" class="sheet__link" :to="item.href">
             {{ item.name }}
             <span class="sheet__count">{{ text.header.chapters(item.chapters) }}</span>

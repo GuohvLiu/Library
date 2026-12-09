@@ -441,7 +441,8 @@ onBeforeUnmount(() => {
 }
 
 .chapter__summary {
-  max-width: 34em;
+  // 与正文同宽，摘要末尾那行才不会被提前折断
+  max-width: 43rem;
   margin-top: 12px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--lib-color-line);

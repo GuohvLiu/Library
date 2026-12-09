@@ -40,6 +40,7 @@ defineProps<{ tone?: Tone }>();
 }
 
 .head__body {
+  flex: 1;
   min-width: 0;
 }
 
@@ -51,7 +52,8 @@ defineProps<{ tone?: Tone }>();
 }
 
 .head__summary {
-  max-width: 36em;
+  // 有多少地方用多少，不设上限；摘要本身控制长度，别靠容器裁
+  max-width: 100%;
   margin-top: 12px;
   color: var(--lib-color-text-secondary);
   font-size: 14.5px;

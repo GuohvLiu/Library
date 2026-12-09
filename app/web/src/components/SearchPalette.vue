@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
             >
               ×
             </button>
-            <kbd class="palette__kbd">Esc</kbd>
+            <kbd class="palette__kbd">{{ text.search.esc }}</kbd>
           </div>
 
           <p v-if="error" class="palette__note is-error">{{ error }}</p>

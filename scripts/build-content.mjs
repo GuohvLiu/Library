@@ -12,7 +12,7 @@ const treasureDir = path.join(repoRoot, "content", "treasure");
 const outputDir = path.join(repoRoot, "app", "web", "public", "content");
 const healthFile = path.join(treasureDir, "health.json");
 
-// 链接体检的结果由 Actions 每天写一次，构建时读进来贴到资源上
+// 链接体检的结果由 Actions 每天写一次，构建时读进来贴到条目上
 async function readHealth() {
   try {
     const raw = JSON.parse(await readFile(healthFile, "utf8"));
@@ -95,7 +95,7 @@ async function renderChapter(file) {
   };
 }
 
-// 珍藏馆的资源不长章节，只要四个字段，正文有就渲染，没有就空着
+// 珍藏馆的条目不分卷章，只要几个头信息字段，正文有就渲染，没有就空着
 async function renderResource(file) {
   const { data, content } = matter(await readFile(file, "utf8"));
 
@@ -412,7 +412,7 @@ async function main() {
   const resourceCount = treasure.cards.reduce((sum, card) => sum + card.count, 0);
 
   console.log(
-    `内容构建完成：${open.projects.length} 本书 ${chapterCount} 章，${treasure.cards.length} 个分类 ${resourceCount} 个资源`
+    `内容构建完成：${open.projects.length} 本书 ${chapterCount} 章，${treasure.cards.length} 个分类 ${resourceCount} 个条目`
   );
 }
 

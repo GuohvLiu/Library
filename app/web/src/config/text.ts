@@ -18,10 +18,11 @@ export const text = {
       treasure: "珍藏馆"
     },
     search: "搜索",
+    searchKey: "/",
     menu: "打开菜单",
     themeToDark: "切换到深色",
     themeToLight: "切换到浅色",
-    units: "单元",
+    shelf: "书架",
     chapters: (count: number) => `${count} 章`
   },
 
@@ -45,7 +46,7 @@ export const text = {
     },
     stats: {
       categories: "个分类",
-      resources: "份资源",
+      resources: "个条目",
       books: "个经验",
       chapters: "章成稿",
       since: "建站"
@@ -65,8 +66,8 @@ export const text = {
 
   card: {
     chapters: (count: number) => `${count} 章`,
-    units: (count: number) => `${count} 个`,
-    resources: (count: number) => `${count} 个资源`,
+    units: (count: number) => `${count} 条`,
+    resources: (count: number) => `${count} 个条目`,
     updated: (monthDay: string) => `${monthDay} 更新`,
     pending: "待更新"
   },
@@ -86,7 +87,7 @@ export const text = {
   chapter: {
     toc: "目录",
     crumbLabel: "位置",
-    pagerLabel: "章节翻页",
+    pagerLabel: "章翻页",
     prev: "← 上一章",
     next: "下一章 →",
     asideToc: "本页目录",
@@ -108,14 +109,14 @@ export const text = {
     name: "珍藏馆",
     empty: "这一类还没收东西，过几天再来。",
     back: "回珍藏馆",
-    meta: (count: number) => `${count} 份资源`,
+    meta: (count: number) => `${count} 个条目`,
     error: {
       category: "分类读取失败",
-      resource: "资源读取失败"
+      resource: "条目读取失败"
     },
     title: {
       missingCategory: `没有这个分类 · 珍藏馆`,
-      missingResource: `没有这份资源 · 珍藏馆`
+      missingResource: `没有这个条目 · 珍藏馆`
     }
   },
 
@@ -138,18 +139,19 @@ export const text = {
 
   search: {
     dialogLabel: "站内搜索",
-    placeholder: "搜书名、章节，或者正文里的词",
+    placeholder: "搜书名、章名，或者正文里的词",
     clear: "清空",
     empty: (keyword: string) => `没有找到「${keyword}」，换个词，或者只留两个字试试`,
     loading: "正在取索引…",
     hint: "试试 D1、额度、目录命名、代码块",
     keys: "↑ ↓ 选择 · Enter 打开 · Esc 关闭",
+    esc: "Esc",
     count: (total: number) => `${total} 条`,
     error: "索引读取失败",
     // 命中项右侧的小徽章，按来源区分
     badge: {
-      open: "章节",
-      treasure: "资源"
+      open: "章",
+      treasure: "条目"
     },
     path: {
       open: (volume: string) => volume,
@@ -159,15 +161,15 @@ export const text = {
 
   notFound: {
     title: "这页不在书架上",
-    desc: "链接可能被挪过位置。搜一下书名或章节名，或者回到首页重新找一遍。",
+    desc: "链接可能被挪过位置。搜一下书名或章名，或者回到首页重新找一遍。",
     meta: `页面不存在 · ${brand}`
   },
 
   offline: {
-    notice: "当前离线，看到的是已经缓存过的章节"
+    notice: "当前离线，看到的是已经缓存过的章"
   },
 
-  // 章节正文里的演示组件，文字也归这里
+  // 章正文里的演示组件，文字也归这里
   demo: {
     batch: {
       title: "批量写入",
@@ -181,15 +183,15 @@ export const text = {
     },
     containers: {
       title: "容器预览",
-      note: "点四个标签切换，左右两边是同一段东西的源码和页面",
+      note: "点标签切换，左右是同一段内容的源码与页面",
       source: "源码",
       preview: "页面",
       tabs: [
         {
           id: "lead",
           label: "导语",
-          code: ":::lead\n这一章讲怎么把一篇文章写对。\n:::",
-          left: "这一章讲怎么把一篇文章写对。",
+          code: ":::lead\n这一章讲怎么把正文写清楚。\n:::",
+          left: "这一章讲怎么把正文写清楚。",
           right: ""
         },
         {
