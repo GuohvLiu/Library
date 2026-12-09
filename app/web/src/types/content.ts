@@ -65,6 +65,7 @@ export interface CategoryCardData {
   name: string;
   summary: string;
   tags: string[];
+  status: string;
   order: number;
   count: number;
   updatedAt: string;

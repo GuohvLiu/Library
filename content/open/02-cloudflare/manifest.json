@@ -4,6 +4,5 @@
   "name": "Cloudflare 应用手册",
   "summary": "以这个文档站为例，把 Workers 部署、D1 查询、R2 上传走一遍。",
   "tags": ["Hono", "D1", "R2", "Workers"],
-  "status": "writing",
-  "href": "/cloudflare"
+  "status": "连载中"
 }

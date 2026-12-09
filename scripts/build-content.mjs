@@ -124,7 +124,7 @@ function toPlainText(html) {
     .trim();
 }
 
-async function buildBook(projectId, bookDir, manifest, dirOrder) {
+async function buildBook(projectId, bookDir, manifestFile, manifest, dirOrder) {
   const volumeNames = (await readdir(bookDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
@@ -182,14 +182,25 @@ async function buildBook(projectId, bookDir, manifest, dirOrder) {
     .sort()
     .at(-1) ?? "";
 
-  const book = { ...manifest, chapters: total, updatedAt: newest, volumes };
-  const card = { ...manifest, chapters: total, updatedAt: newest };
+  // 字段逐个取，manifest 里多写的键不会漏进产物；地址由 id 推出来，书搬家不用改任何地方
+  const card = {
+    id: projectId,
+    name: requireField(manifestFile, manifest, "name"),
+    summary: requireField(manifestFile, manifest, "summary"),
+    tags: readTags(manifest.tags),
+    // 状态就是 manifest 里那句中文，写空直接停，不替作者猜
+    status: requireField(manifestFile, manifest, "status"),
+    href: `/${projectId}`,
+    chapters: total,
+    updatedAt: newest
+  };
+  const book = { ...card, volumes };
 
   // 目录名带序号就以目录为准，没带就看 manifest，两处都没写就排到最后
   const order = dirOrder ?? manifest.order;
   if (order !== undefined) {
-    book.order = order;
     card.order = order;
+    book.order = order;
   }
 
   await writeJson(path.join(outputDir, "open", projectId, "book.json"), book);
@@ -255,7 +266,7 @@ async function buildOpen() {
 
     // 目录名前面的两位序号只用来排序，剥不出来就交给 manifest
     const dirOrder = SEGMENT.test(dirName) ? Number(SEGMENT.exec(dirName)[1]) : undefined;
-    built.push(await buildBook(id, bookDir, manifest, dirOrder));
+    built.push(await buildBook(id, bookDir, manifestFile, manifest, dirOrder));
   }
 
   // 卡片顺序由 manifest 的 order 决定，数字小的在前；没写的排在最后
@@ -359,6 +370,7 @@ async function buildTreasure() {
       name: manifest.name,
       summary: requireField(manifestFile, manifest, "summary"),
       tags: readTags(manifest.tags),
+      status: requireField(manifestFile, manifest, "status"),
       order: category.order,
       count: resources.length,
       updatedAt,
@@ -377,6 +389,8 @@ async function buildTreasure() {
       name: manifest.name,
       summary: requireField(manifestFile, manifest, "summary"),
       tags: readTags(manifest.tags),
+      // 分类卡右上角那句状态，和书卡读的是同一个字段
+      status: requireField(manifestFile, manifest, "status"),
       order: category.order,
       count: resources.length,
       updatedAt

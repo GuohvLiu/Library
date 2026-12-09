@@ -14,11 +14,11 @@
     </template>
 
     <template v-else>
-      <PageHead :tone="book ? bookStatusTone(book.status) : undefined">
+      <PageHead>
         <template #title>{{ book ? book.name : text.common.loading }}</template>
         <template v-if="book" #summary>{{ book.summary }}</template>
         <template v-if="book" #meta>
-          {{ text.book.meta(book.volumes.length, book.chapters, bookStatusLabel(book.status)) }}
+          {{ text.book.meta(book.volumes.length, book.chapters, book.status) }}
         </template>
       </PageHead>
 
@@ -50,7 +50,6 @@ import { hasProject, loadBook } from "../api/open";
 import PageHead from "../components/PageHead.vue";
 import { site } from "../config/site";
 import { text } from "../config/text";
-import { bookStatusLabel, bookStatusTone } from "../constants/status";
 import { useSearch } from "../composables/useSearch";
 import { setPageMeta } from "../utils/meta";
 import type { Book } from "../types/content";

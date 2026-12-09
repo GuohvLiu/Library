@@ -6,20 +6,17 @@ import CardFoot from "./CardFoot.vue";
 import CardHead from "./CardHead.vue";
 import CardTags from "./CardTags.vue";
 import { text } from "../../config/text";
-import { bookStatusLabel } from "../../constants/status";
 import type { ProjectCardData } from "../../types/content";
 import { updatedLabel } from "../../utils/date";
 
 const props = defineProps<{ project: ProjectCardData }>();
-
-const statusLabel = computed(() => bookStatusLabel(props.project.status));
 
 const updatedText = computed(() => updatedLabel(props.project.updatedAt));
 </script>
 
 <template>
   <BaseCard :to="project.href">
-    <CardHead :name="project.name" :badge="statusLabel">
+    <CardHead :name="project.name" :badge="project.status">
       <template #icon><BrandMark /></template>
     </CardHead>
 

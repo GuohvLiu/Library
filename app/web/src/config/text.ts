@@ -58,7 +58,7 @@ export const text = {
     },
     meta: {
       categories: (count: number) => `${count} 个分类`,
-      books: (count: number) => `${count} 个连载中`,
+      books: (count: number) => `${count} 本书`,
       updates: (count: number) => `${count} 条`
     },
     empty: "还没有收录，等第一条进门。"
@@ -66,7 +66,6 @@ export const text = {
 
   card: {
     chapters: (count: number) => `${count} 章`,
-    units: (count: number) => `${count} 条`,
     resources: (count: number) => `${count} 个条目`,
     updated: (monthDay: string) => `${monthDay} 更新`,
     pending: "待更新"

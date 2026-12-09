@@ -147,7 +147,7 @@ library/
 | `app/web/site.json` | 站点名、标识、描述、语言、主题色、主题存储键、外链、许可、sw 版本 |
 | `app/web/src/config/site.ts` | 读上面那份 JSON，导出给代码用 |
 | `app/web/src/config/text.ts` | 全部界面文案，带插值的写成函数 |
-| `app/web/src/constants/status.ts` | 书目状态与链接状态的取值、显示名、色调 |
+| `app/web/src/constants/status.ts` | 链接状态的取值与显示名；书与分类的状态不在这里，写在各自己的 `manifest.json` |
 | `app/web/src/utils/date.ts` | 日期格式化，`updated` 的显示统一走这里 |
 | `app/web/src/styles/tokens.css` | 设计 token：栅格宽度、圆角、主色、警示色 |
 
