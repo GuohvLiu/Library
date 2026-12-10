@@ -1,0 +1,32 @@
+name: crawl-treasure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      BAIDU_BDUSS: ${{ secrets.BAIDU_BDUSS }}
+      BAIDU_STOKEN: ${{ secrets.BAIDU_STOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: 看看网盘里有什么
+        run: node scripts/pan-crawl.mjs --dry
+
+      - name: 试建一条
+        run: node scripts/pan-crawl.mjs --share "01-军事历史" "03-装甲战术手册.md"
