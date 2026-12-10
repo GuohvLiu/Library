@@ -133,7 +133,8 @@ export const text = {
     },
     copied: (label: string) => `${label}已复制`,
     copyFailed: "复制失败，手动选一下",
-    collected: (date: string) => `收录于 ${date}`
+    collected: (date: string) => `收录于 ${date}`,
+    folder: "文件夹"
   },
 
   search: {

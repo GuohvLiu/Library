@@ -75,6 +75,9 @@ export interface ResourceItem {
   order: number;
   title: string;
   summary: string;
+  kind: "file" | "folder";
+  format: string;
+  size: string;
   tags: string[];
   updated: string;
   panCode: string;
@@ -94,6 +97,9 @@ export interface TreasureIndex {
 export interface Resource {
   title: string;
   summary: string;
+  kind: "file" | "folder";
+  format: string;
+  size: string;
   panUrl: string;
   panCode: string;
   tags: string[];

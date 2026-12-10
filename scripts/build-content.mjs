@@ -98,17 +98,29 @@ async function renderChapter(file) {
 // 珍藏馆的条目不分卷章，只要几个头信息字段，正文有就渲染，没有就空着
 async function renderResource(file) {
   const { data, content } = matter(await readFile(file, "utf8"));
+  const kind = data.kind === "folder" ? "folder" : "file";
 
   return {
     title: requireField(file, data, "title"),
     // 摘要可以空着：卡片上少一行字，搜索那头由构建拼兜底文本
     summary: String(data.summary ?? "").trim(),
+    kind,
+    // 文件夹没有格式，文件按后缀给一个大写的；手写条目没写 format 时也补上
+    format: kind === "folder" ? "" : String(data.format ?? "").trim() || guessFormat(data.src),
+    size: kind === "folder" ? "" : String(data.size ?? "").trim(),
     panUrl: requireField(file, data, "panUrl"),
     panCode: requireField(file, data, "panCode"),
     tags: readTags(data.tags),
     updated: toDateText(data.updated),
     html: md.render(content)
   };
+}
+
+// 老条目可能没写 format，从 src 的后缀补一个
+function guessFormat(src) {
+  const name = String(src ?? "");
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toUpperCase() : "";
 }
 
 // 索引里只留纯文本，标签、样式、代码高亮标记都不进搜索库
@@ -337,6 +349,9 @@ async function buildTreasure() {
         order: resource.order,
         title: payload.title,
         summary: payload.summary,
+        kind: payload.kind,
+        format: payload.format,
+        size: payload.size,
         tags: payload.tags,
         updated: payload.updated,
         panCode: payload.panCode,

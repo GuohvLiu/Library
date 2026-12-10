@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
+import { text } from "../config/text";
 import { LINK_STATUS } from "../constants/status";
 import type { ResourceItem } from "../types/content";
 
 defineProps<{ item: ResourceItem; category: string }>();
+
+// 文件夹没有格式，用同一个位置写一个词，行宽不会跳
+const kindText = (item: ResourceItem) => (item.kind === "folder" ? text.pan.folder : item.format);
 </script>
 
 <template>
@@ -11,6 +15,8 @@ defineProps<{ item: ResourceItem; category: string }>();
     <span class="res__body">
       <span class="res__line">
         <span class="res__name">{{ item.title }}</span>
+        <span v-if="kindText(item)" class="res__meta">{{ kindText(item) }}</span>
+        <span v-if="item.size" class="res__meta">{{ item.size }}</span>
         <span class="res__code">{{ item.panCode }}</span>
         <span v-if="item.linkStatus === 'dead'" class="res__status">{{ LINK_STATUS.dead.label }}</span>
       </span>
@@ -74,6 +80,13 @@ defineProps<{ item: ResourceItem; category: string }>();
   font-size: 12.5px;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+// 格式和大小只是帮着认东西，字号压到最小，别跟书名抢
+.res__meta {
+  flex: none;
+  color: var(--lib-color-text-muted);
+  font-size: 10.5px;
 }
 
 .res__code {

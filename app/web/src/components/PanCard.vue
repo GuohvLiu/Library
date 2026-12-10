@@ -22,8 +22,16 @@ async function copy(value: string, label: string) {
   }, 1600);
 }
 
-// 正文没写的时候，网盘卡下面只留日期那行
-const checkedText = () => (props.resource.updated ? text.pan.collected(props.resource.updated) : "");
+// 正文没写的时候，网盘卡下面只留格式、大小和日期那一行
+const checkedText = () => {
+  const bits = [
+    props.resource.kind === "folder" ? text.pan.folder : props.resource.format,
+    props.resource.size,
+    props.resource.updated ? text.pan.collected(props.resource.updated) : ""
+  ].filter(Boolean);
+
+  return bits.join(" · ");
+};
 </script>
 
 <template>
