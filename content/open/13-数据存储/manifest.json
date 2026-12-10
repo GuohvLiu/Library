@@ -1,0 +1,8 @@
+{
+  "id": "data-store",
+  "order": 13,
+  "name": "数据存储",
+  "summary": "SQLite、MySQL、MongoDB 到 Prisma，从建表到在代码里查数据",
+  "tags": ["MySQL","MongoDB","Prisma"],
+  "status": "连载中"
+}

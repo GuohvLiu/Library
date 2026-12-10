@@ -1,0 +1,8 @@
+{
+  "id": "node-base",
+  "order": 8,
+  "name": "后端语法",
+  "summary": "Node 的模块、文件、网络与事件循环，先把语言层的地基打平",
+  "tags": ["Node","npm","HTTP"],
+  "status": "连载中"
+}
