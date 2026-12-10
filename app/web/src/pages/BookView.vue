@@ -15,7 +15,10 @@
 
     <template v-else>
       <PageHead>
-        <template #title>{{ book ? book.name : text.common.loading }}</template>
+        <template #title>
+          <span v-if="book">{{ book.name }}</span>
+          <SkeletonBlock v-else w="280px" h="32px" />
+        </template>
         <template v-if="book" #summary>{{ book.summary }}</template>
         <template v-if="book" #meta>
           {{ text.book.meta(book.volumes.length, book.chapters, book.status) }}
@@ -38,6 +41,10 @@
         </section>
       </nav>
 
+      <div v-else class="book__skeleton">
+        <SkeletonBlock v-for="n in 5" :key="n" :w="n % 3 === 0 ? '58%' : '76%'" h="16px" />
+      </div>
+
       <RouterLink class="book__back" to="/">{{ text.common.home }}</RouterLink>
     </template>
   </section>
@@ -48,6 +55,7 @@ import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { hasProject, loadBook } from "../api/open";
 import PageHead from "../components/PageHead.vue";
+import SkeletonBlock from "../components/SkeletonBlock.vue";
 import { site } from "../config/site";
 import { text } from "../config/text";
 import { useSearch } from "../composables/useSearch";
@@ -63,7 +71,7 @@ const error = ref("");
 const missing = ref(false);
 
 onMounted(async () => {
-  setPageMeta(text.book.title.loading);
+  setPageMeta(site.name);
 
   try {
     if (!(await hasProject(props.project))) {
@@ -92,6 +100,13 @@ onMounted(async () => {
   font-size: 34px;
   font-weight: 680;
   letter-spacing: -0.02em;
+}
+
+.book__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 40px;
 }
 
 .book__desc {

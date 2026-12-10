@@ -119,9 +119,9 @@ updated: 2026-12-04
 
 ## 链接体检
 
-`scripts/check-links.mjs` 读所有条目的 `panUrl` 逐个访问，只有 404、410 判为失效，403、超时、证书问题一律记未知、不落盘。失效结果写进 `content/treasure/health.json`，构建时注入到页面。
+`scripts/check-links.mjs` 读所有条目的 `panUrl` 逐个访问：404、410 判为失效；200 但页面含「分享已取消」「链接不存在」等字样也判失效；403、超时、证书问题一律记未知、不落盘。失效结果写进 `content/treasure/health.json`，构建时注入到页面。
 
-- `.github/workflows/check-links.yml` 每天北京时间 04:17 自动跑一次，有变化才提交。
+- `.github/workflows/check-links.yml` 每周一北京时间 09:30 自动跑一次，有变化才提交；判出新死链那一轮会标红并发信。
 - 本地想复现：`npm run check:links`。
 - `health.json` 别手改，它是机器写的。要临时验证可以把某条改成 `dead` 看一眼效果，记得改回来。
 

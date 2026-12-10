@@ -2,14 +2,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
-import { createShare, listEntries } from "./lib/pan.mjs";
-import { SHARE_GAP } from "./pan.config.mjs";
+import { cancelShares, createShare, listEntries, listShares } from "./lib/pan.mjs";
+import { PAN_ROOT, SHARE_GAP } from "./pan.config.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const TREASURE = path.join(repoRoot, "content", "treasure");
+const HEALTH = path.join(TREASURE, "health.json");
 
 const args = process.argv.slice(2);
 const dry = args.includes("--dry");
+const reset = args.includes("--reset");
 const only = args.find((arg) => !arg.startsWith("--"));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -22,7 +24,6 @@ async function readCategories() {
     .sort((a, b) => a.localeCompare(b, "zh"));
 }
 
-// 分类里已经有什么：src 认条目，最大的序号认下一个编号
 // 分类里已经有什么：src 认条目，最大的序号认下一个编号，顺带记下旧账
 async function readExisting(category) {
   const dir = path.join(TREASURE, category);
@@ -35,6 +36,7 @@ async function readExisting(category) {
     const { data } = matter(await fs.readFile(path.join(dir, file), "utf8"));
     if (data.src) {
       known.set(String(data.src), {
+        file,
         kind: String(data.kind ?? "file"),
         size: String(data.size ?? ""),
       });
@@ -94,14 +96,50 @@ function entryText(item, share, today) {
   return lines.join("\n");
 }
 
+async function categoryId(category) {
+  const raw = await fs.readFile(path.join(TREASURE, category, "manifest.json"), "utf8");
+  return JSON.parse(raw).id;
+}
+
+async function readHealth() {
+  try {
+    return JSON.parse(await fs.readFile(HEALTH, "utf8"));
+  } catch {
+    return { checkedAt: "", links: {} };
+  }
+}
+
+// 条目没了，health.json 里那条记录也得跟着走，否则下轮体检会对着空气重查
+async function dropLinks(keys) {
+  if (dry || !keys.length) return 0;
+
+  const health = await readHealth();
+  let dropped = 0;
+
+  for (const key of keys) {
+    if (health.links[key]) {
+      delete health.links[key];
+      dropped += 1;
+    }
+  }
+
+  if (dropped) await fs.writeFile(HEALTH, `${JSON.stringify(health, null, 2)}\n`, "utf8");
+  return dropped;
+}
+
 async function syncCategory(category, today) {
   const items = await listEntries(category);
   const { known, max } = await readExisting(category);
 
+  // 目录突然空了，多半是接口抽风或路径写错，先不动本地
+  if (!items.length && known.size) {
+    return [`${category}`, "  网盘这边返回 0 项，先按异常处理，本地一条没删"];
+  }
+
   const fresh = items.filter((item) => !known.has(item.name));
   const names = new Set(items.map((item) => item.name));
 
-  // md 在、网盘里没有：删了还是挪走了，只有你知道
+  // 网盘里没有了，md 也删掉：网盘是唯一真源，不留「待确认」这一步
   const gone = [...known.keys()].filter((src) => !names.has(src));
 
   // 名字还在，但类型或大小换了：md 保持原样，只提醒一句
@@ -113,8 +151,26 @@ async function syncCategory(category, today) {
 
   const out = [
     `${category}`,
-    `  新增 ${fresh.length}，已有 ${items.length - fresh.length}，待确认 ${gone.length}，变动 ${moved.length}`,
+    `  新增 ${fresh.length}，已有 ${items.length - fresh.length}，删除 ${gone.length}，变动 ${moved.length}`,
   ];
+
+  const id = await categoryId(category);
+  const deadKeys = gone.map((src) => `${id}/${known.get(src).file.slice(0, 2)}`);
+
+  for (const src of gone) {
+    const { file } = known.get(src);
+
+    if (dry) {
+      out.push(`  将删除 ${file}`);
+      continue;
+    }
+
+    await fs.rm(path.join(TREASURE, category, file));
+    out.push(`  删除 ${file}`);
+  }
+
+  const dropped = await dropLinks(deadKeys);
+  if (dropped) out.push(`  health.json 同步移除 ${dropped} 条`);
 
   let seq = max;
 
@@ -135,12 +191,57 @@ async function syncCategory(category, today) {
     if (seq < max + fresh.length) await sleep(SHARE_GAP);
   }
 
-  for (const src of gone) out.push(`  待确认：${src}（md 在，网盘里没有这个名字）`);
   for (const item of moved) out.push(`  变动：${item.name}（网盘那边改了，md 没动）`);
 
   return out;
 }
 
+// 重置：这个目录下的分享一条不留，目录之外的不碰
+// 目录外的分享可能是自己用的、发给别人的，跟站点没关系
+const PAN_PREFIX = PAN_ROOT.replace(/\/+$/, "");
+
+function belongsHere(pathname) {
+  if (!pathname) return false;
+  return pathname === PAN_PREFIX || pathname.startsWith(`${PAN_PREFIX}/`);
+}
+
+async function resetAll(categories, today) {
+  const out = ["重置：取消这个目录下的分享、清空条目，按网盘现状重来", ""];
+
+  const files = [];
+
+  for (const category of categories) {
+    const dir = path.join(TREASURE, category);
+    const names = (await fs.readdir(dir)).filter((name) => name.endsWith(".md"));
+    for (const name of names) files.push(path.join(dir, name));
+  }
+
+  const shares = await listShares();
+  const mine = shares.filter((row) => belongsHere(row.path));
+  const others = shares.length - mine.length;
+
+  if (dry) {
+    out.push(`将取消 ${mine.length} 条分享（${PAN_PREFIX} 下的全部），删除 ${files.length} 个条目文件`);
+  } else {
+    const canceled = await cancelShares(mine.map((row) => row.shareId));
+    out.push(`取消分享 ${canceled} 条`);
+
+    for (const file of files) await fs.rm(file);
+    out.push(`删除条目 ${files.length} 个`);
+
+    await fs.writeFile(
+      HEALTH,
+      `${JSON.stringify({ checkedAt: today, links: {} }, null, 2)}\n`,
+      "utf8",
+    );
+    out.push("health.json 已清空");
+  }
+
+  if (others > 0) out.push(`另有 ${others} 条分享不在 ${PAN_PREFIX} 下，没动`);
+
+  out.push("");
+  return out;
+}
 
 async function shareOne(category, name) {
   const items = await listEntries(category);
@@ -161,7 +262,11 @@ async function main() {
 
   const today = new Date().toISOString().slice(0, 10);
   const categories = only ? [only] : await readCategories();
-  const out = [dry ? "模式：只看不写" : "模式：写入", ""];
+  const out = [];
+
+  if (reset) out.push(...(await resetAll(categories, today)));
+
+  out.push(dry ? "模式：只看不写" : "模式：写入", "");
 
   for (const category of categories) {
     out.push(...(await syncCategory(category, today)), "");

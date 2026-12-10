@@ -158,3 +158,78 @@ export async function createShare(fsId, pwd = makePwd()) {
     await sleep(3000);
   }
 }
+
+// 分享记录：链接末段是 shorturl，取消分享要的是另一串 shareId，得在这里换一次
+export async function listShares() {
+  const token = await bdstoken();
+  const all = [];
+  let page = 1;
+
+  while (true) {
+    const params = new URLSearchParams({
+      channel: "chunlei",
+      web: "1",
+      app_id: "250528",
+      bdstoken: token,
+      clienttype: "0",
+      page: String(page),
+      num: "100",
+    });
+
+    const res = await fetch(`${PAN_WEB}/share/record?${params}`, {
+      headers: { Cookie: cookieHeader(), "User-Agent": UA },
+    });
+    const body = await res.json();
+
+    if (body.errno !== 0) {
+      throw new Error(`读分享记录失败：errno=${body.errno}`);
+    }
+
+    const rows = body.list ?? [];
+    all.push(
+      ...rows.map((row) => ({
+        shareId: row.shareId,
+        shorturl: row.shorturl,
+        path: row.typicalPath ?? "",
+      })),
+    );
+
+    if (rows.length < 100) break;
+    page += 1;
+  }
+
+  return all;
+}
+
+// 一批一批地删，接口一次能吃几十个；每批之间停一秒，别撞频控
+export async function cancelShares(ids) {
+  const token = await bdstoken();
+  let done = 0;
+
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
+
+    const res = await fetch(
+      `${PAN_WEB}/share/cancel?channel=chunlei&web=1&app_id=250528&bdstoken=${token}&clienttype=0`,
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader(),
+          "User-Agent": UA,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({ shareid_list: `[${batch.join(",")}]` }),
+      },
+    );
+    const body = await res.json();
+
+    if (body.errno !== 0) {
+      throw new Error(`取消分享失败：errno=${body.errno}，停在第 ${i + 1} 条`);
+    }
+
+    done += batch.length;
+    if (i + 50 < ids.length) await sleep(1000);
+  }
+
+  return done;
+}

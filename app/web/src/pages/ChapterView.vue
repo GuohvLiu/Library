@@ -59,6 +59,15 @@
       </aside>
     </div>
 
+    <div v-else class="chapter__skeleton">
+      <SkeletonBlock w="54%" h="30px" />
+      <SkeletonBlock w="96px" h="12px" />
+
+      <div class="chapter__skeleton-body">
+        <SkeletonBlock v-for="n in 8" :key="n" :w="n % 4 === 0 ? '62%' : '100%'" h="13px" />
+      </div>
+    </div>
+
     <Teleport to="body">
       <Transition name="drawer">
         <div v-if="drawer" class="drawer" @click.self="drawer = false">
@@ -91,7 +100,9 @@ import { RouterLink } from "vue-router";
 import { loadBook, loadChapter, hasProject } from "../api/open";
 import { ContentError } from "../api/request";
 import ChapterNav from "../components/ChapterNav.vue";
+import SkeletonBlock from "../components/SkeletonBlock.vue";
 import { demos } from "../components/demos";
+import { site } from "../config/site";
 import { text } from "../config/text";
 import { lockScroll, unlockScroll } from "../composables/useScrollLock";
 import { useSearch } from "../composables/useSearch";
@@ -289,7 +300,7 @@ async function load() {
   error.value = "";
   article.value = null;
   toc.value = [];
-  setPageMeta(text.chapter.title.loading);
+  setPageMeta(site.name);
 
   try {
     // 路径里的书先对上书单，再决定去取哪一章
@@ -348,6 +359,20 @@ onBeforeUnmount(() => {
   max-width: var(--lib-content-width);
   margin: 0 auto;
   padding: 48px 28px 96px;
+}
+
+.chapter__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+}
+
+.chapter__skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 16px;
 }
 
 .chapter__layout {

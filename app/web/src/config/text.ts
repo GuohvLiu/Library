@@ -8,7 +8,6 @@ export const text = {
   common: {
     search: "搜一下",
     home: "回到首页",
-    loading: "载入中",
     readFailed: "内容读取失败"
   },
 
@@ -78,7 +77,6 @@ export const text = {
     meta: (volumes: number, chapters: number, status: string) =>
       `${volumes} 卷 · ${chapters} 章 · ${status}`,
     title: {
-      loading: `载入中 · ${brand}`,
       missing: `这本书不在书架上 · ${brand}`
     }
   },
@@ -96,7 +94,6 @@ export const text = {
     copied: "已复制",
     copyHint: "按 Ctrl+C",
     title: {
-      loading: `载入中 · ${brand}`,
       missing: `页面不存在 · ${brand}`
     },
     missingBook: (project: string) => `书架上没有「${project}」这一本`,

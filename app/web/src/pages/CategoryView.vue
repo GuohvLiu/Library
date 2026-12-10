@@ -4,6 +4,7 @@ import { RouterLink } from "vue-router";
 import { loadCategory } from "../api/treasure";
 import PageHead from "../components/PageHead.vue";
 import ResourceRow from "../components/ResourceRow.vue";
+import SkeletonBlock from "../components/SkeletonBlock.vue";
 import { text } from "../config/text";
 import type { Category } from "../types/content";
 import { setPageMeta } from "../utils/meta";
@@ -29,7 +30,8 @@ onMounted(async () => {
     <nav class="crumb">
       <RouterLink to="/treasure">{{ text.treasure.name }}</RouterLink>
       <span class="crumb__sep">/</span>
-      <span class="crumb__text">{{ detail?.name ?? "…" }}</span>
+      <span v-if="detail" class="crumb__text">{{ detail.name }}</span>
+      <SkeletonBlock v-else w="58px" h="11px" />
     </nav>
 
     <template v-if="detail">
@@ -50,6 +52,19 @@ onMounted(async () => {
       {{ error }}
       <RouterLink class="page__link" to="/treasure">{{ text.treasure.back }}</RouterLink>
     </p>
+
+    <div v-else class="skeleton">
+      <SkeletonBlock w="180px" h="28px" />
+      <SkeletonBlock w="46%" h="13px" />
+
+      <div class="skeleton__list">
+        <div v-for="n in 3" :key="n" class="skeleton__row">
+          <SkeletonBlock w="150px" h="14px" />
+          <span class="skeleton__gap" />
+          <SkeletonBlock w="52px" h="10px" />
+        </div>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -97,6 +112,30 @@ onMounted(async () => {
 .page__link {
   margin-left: 8px;
   color: var(--lib-color-primary);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton__list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+}
+
+.skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 8px;
+  border-bottom: 1px solid var(--lib-color-line);
+}
+
+.skeleton__gap {
+  flex: 1;
 }
 
 @media (max-width: 767px) {
