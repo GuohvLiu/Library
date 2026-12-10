@@ -1,0 +1,40 @@
+name: crawl-treasure
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crawl-treasure
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      BAIDU_BDUSS: ${{ secrets.BAIDU_BDUSS }}
+      BAIDU_STOKEN: ${{ secrets.BAIDU_STOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 爬取条目
+        run: node scripts/pan-crawl.mjs
+
+      - name: 提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/treasure
+          git diff --staged --quiet || git commit -m "内容：爬取珍藏馆条目"
+          git push
