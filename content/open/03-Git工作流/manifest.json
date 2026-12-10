@@ -1,0 +1,8 @@
+{
+  "id": "workflow",
+  "order": 3,
+  "name": "Git 工作流系统教程",
+  "summary": "从一份 yml 讲到四份真实流水：爬取、体检、发布、检查，逐行拆开讲清楚为什么这么写。",
+  "tags": ["Actions", "YAML", "CI/CD", "自动化"],
+  "status": "连载中"
+}
