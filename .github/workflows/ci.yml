@@ -1,10 +1,15 @@
-name: ci
+# 检查的工作流：每次推送和 PR 都跑一遍类型检查和构建，红了说明这次改动有问题
+# 它只管检查，不发布任何东西
+name: 构建检查
 
 on:
+  # 推到 main 就跑
   push:
     branches: [main]
+  # 提 PR 也跑，合并之前先知道能不能过
   pull_request:
 
+# 只读，不需要写任何东西
 permissions:
   contents: read
 
@@ -16,6 +21,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # 构建最多十分钟，超了就是哪里卡住了
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -27,8 +33,10 @@ jobs:
 
       - run: npm ci
 
+      # 类型不对在这一步就会红，不用等构建完
       - name: 类型检查
         run: npm run typecheck
 
+      # 完整构建一次，确认 md 和前端都能过
       - name: 完整构建
         run: npm run build

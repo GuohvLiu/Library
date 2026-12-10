@@ -153,6 +153,12 @@ async function main() {
   const payload = { checkedAt: toDateText(new Date()), links };
   await writeFile(healthFile, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   console.log(`已写入 ${path.relative(repoRoot, healthFile)}：失效 ${Object.keys(links).length} 条`);
+
+  // 有新结论就交个非零码，workflow 会据此把这次运行标红，好让 GitHub 发信
+  if (Object.keys(links).length > 0) {
+    console.log("本轮判出新死链，按约定让这次运行失败，提醒一句");
+    process.exitCode = 2;
+  }
 }
 
 main().catch((cause) => {

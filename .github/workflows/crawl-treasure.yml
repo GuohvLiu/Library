@@ -1,40 +1,55 @@
-name: crawl-treasure
+# 爬虫的工作流：每周一去网盘看一次，有新文件就建分享、写 md、提交回仓库
+# 文件名叫 crawl-treasure，界面上显示的是下面这行 name
+name: 爬取条目
 
 on:
+  # 定时触发。cron 用的是 UTC，0 1 * * 1 等于北京时间每周一 09:00
   schedule:
     - cron: "0 1 * * 1"
+  # 手动触发。写了这一行，Actions 页面右侧才会出现 Run workflow 那个按钮
   workflow_dispatch:
 
+# 这个任务要往仓库里提交 md，所以给写权限；别的权限一概不给
 permissions:
   contents: write
 
+# 同一时间只跑一份。上一次还没跑完又被触发，新的就排队等，不会两个一起建分享
 concurrency:
   group: crawl-treasure
   cancel-in-progress: false
 
 jobs:
   sync:
+    # 用 GitHub 提供的 Ubuntu 机器跑，跑完即销毁
     runs-on: ubuntu-latest
+    # 超过 20 分钟就强制结束，防止某次卡住一直占着机器
     timeout-minutes: 20
 
+    # 凭证从仓库 Secrets 注入。这里只写名字，真实值在仓库设置里，不会出现在代码里
     env:
       BAIDU_BDUSS: ${{ secrets.BAIDU_BDUSS }}
       BAIDU_STOKEN: ${{ secrets.BAIDU_STOKEN }}
 
+    # 一步一步来，默认前一步失败就停，后面的不跑
     steps:
+      # 把仓库拉到这台机器上
       - uses: actions/checkout@v4
 
+      # 装 Node 22。cache: npm 会缓存依赖，第二次以后能省几秒
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      # 机器是空的，node_modules 不存在，脚本 import 的包必须先装上
       - name: 装依赖
         run: npm ci
 
+      # 真正干活的就这一行：列目录、比对、建分享、写 md
       - name: 爬取条目
         run: node scripts/pan-crawl.mjs
 
+      # 有变化才提交。diff 为空时 git diff 的结束码非零，用 || 接住，就不会产生空提交
       - name: 提交
         run: |
           git config user.name "github-actions[bot]"
