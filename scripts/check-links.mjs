@@ -18,6 +18,10 @@ const TIMEOUT = 12000;
 // 只有页面明确不存在才判失效；被拦、超时、5xx 都不算，宁可漏判也不冤枉一条好链接
 const DEAD_CODES = new Set([404, 410]);
 
+// 分享被取消之后，链接照常返回 200，只有正文变了，所以要读页面
+const DEAD_WORDS = ["分享已取消", "链接不存在", "来晚了", "已失效"];
+const READ_LIMIT = 20000;
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function toDateText(date) {
@@ -32,6 +36,27 @@ async function listDirs(dir) {
 // 文件名是 NN-标题，只取前面的序号
 function orderOf(name) {
   return Number(name.split("-")[0]);
+}
+
+// 只读到够判断为止，不把整页读进来；读的过程中命中关键词就提前收
+async function pageLooksDead(response) {
+  const reader = response.body?.getReader();
+  if (!reader) return false;
+
+  const decoder = new TextDecoder();
+  let text = "";
+
+  try {
+    while (text.length < READ_LIMIT) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value, { stream: true });
+      if (DEAD_WORDS.some((word) => text.includes(word))) return true;
+    }
+    return DEAD_WORDS.some((word) => text.includes(word));
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
 }
 
 async function checkOne(url) {
@@ -49,7 +74,20 @@ async function checkOne(url) {
       }
     });
 
-    return { status: DEAD_CODES.has(response.status) ? "dead" : "valid", code: response.status };
+    if (DEAD_CODES.has(response.status)) {
+      return { status: "dead", code: response.status, reason: "状态码" };
+    }
+
+    // 被拦、限速、服务器出错都归到验不了，不写进结果
+    if (!response.ok) {
+      return { status: "unknown", code: response.status, reason: "非 2xx" };
+    }
+
+    if (await pageLooksDead(response)) {
+      return { status: "dead", code: response.status, reason: "页面提示" };
+    }
+
+    return { status: "valid", code: response.status };
   } catch (cause) {
     // 超时、断网、证书问题都归到验不了，不写进结果
     return { status: "unknown", code: 0, reason: cause instanceof Error ? cause.message : "请求失败" };
