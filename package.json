@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "npm run build:content && npm run dev -w @library/web",
     "build:content": "node scripts/build-content.mjs",
+    "crawl": "node scripts/pan-crawl.mjs",
+    "crawl:dry": "node scripts/pan-crawl.mjs --dry",  
     "check:links": "node scripts/check-links.mjs",
     "build": "npm run build:content && npm run build -w @library/web",
     "preview": "npm run preview -w @library/web",

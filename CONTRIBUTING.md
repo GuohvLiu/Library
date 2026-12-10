@@ -100,8 +100,12 @@ updated: 2026-12-07
 ```yaml
 ---
 title: Hono 文档合集
+src: Hono 文档合集.pdf
+kind: file
+format: PDF
+size: 12.4 MB
 summary: 一句话说清这份资料值不值得下。
-panUrl: https://pan.quark.cn/s/xxxxxxxx
+panUrl: https://pan.baidu.com/s/xxxxxxxx
 panCode: h7rn
 tags: [Hono, Workers]
 updated: 2026-12-04
@@ -109,6 +113,7 @@ updated: 2026-12-04
 ```
 
 - `panUrl`、`panCode` 必填，别把提取码写进正文。
+- `src` 是网盘里的原名，也是增量比对的依据，填了就别改；`kind` 写 `file` 或 `folder`，文件夹不写 `format` 和 `size`。
 - 同一分类内序号不能重复，构建会报错。
 - 只在确有内容时录入，不要为凑数填假链接。
 

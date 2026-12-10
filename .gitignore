@@ -11,6 +11,9 @@ app/web/public/content/
 .env.*
 !.env.example
 
+# 换票记下的结果，只在本地有效
+.cache/
+
 *.log
 .DS_Store
 Thumbs.db

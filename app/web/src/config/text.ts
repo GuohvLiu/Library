@@ -120,7 +120,7 @@ export const text = {
   },
 
   pan: {
-    title: "夸克网盘",
+    title: "百度网盘",
     sub: "免登录可下载",
     code: "提取码",
     open: "打开网盘",
@@ -154,7 +154,7 @@ export const text = {
     },
     path: {
       open: (volume: string) => volume,
-      treasure: "夸克网盘 · 站外链接"
+      treasure: "百度网盘 · 站外链接"
     }
   },
 
