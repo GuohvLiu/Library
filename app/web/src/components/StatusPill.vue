@@ -23,7 +23,7 @@ const meta = computed(() => bookStatusOf(props.status));
 
     <span v-else-if="meta.tone === 'live'" class="pill__dot" aria-hidden="true" />
 
-    <svg v-else-if="meta.tone === 'open'" class="pill__mark" viewBox="0 0 10 10" aria-hidden="true">
+    <svg v-else-if="meta.tone === 'collect'" class="pill__mark" viewBox="0 0 10 10" aria-hidden="true">
       <path d="M5 2.2v5.6M2.2 5h5.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.3" />
     </svg>
 
@@ -98,10 +98,10 @@ const meta = computed(() => bookStatusOf(props.status));
 }
 
 // 收录：方角实底，前面一个加号，表示还在往里添
-.pill[data-tone="open"] {
+.pill[data-tone="collect"] {
   border-radius: 4px;
-  background-color: var(--lib-status-open-bg);
-  color: var(--lib-status-open-fg);
+  background-color: var(--lib-status-collect-bg);
+  color: var(--lib-status-collect-fg);
 }
 
 @keyframes pill-breathe {

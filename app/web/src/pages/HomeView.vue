@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
-import { loadOpenIndex } from "../api/open";
+import { loadNotesIndex } from "../api/notes";
 import { loadTreasureIndex } from "../api/treasure";
 import BookCard from "../components/cards/BookCard.vue";
 import CategoryCard from "../components/cards/CategoryCard.vue";
@@ -9,18 +9,18 @@ import HeroBlock from "../components/HeroBlock.vue";
 import SectionHead from "../components/SectionHead.vue";
 import { site } from "../config/site";
 import { text } from "../config/text";
-import type { OpenIndex, TreasureIndex } from "../types/content";
+import type { NotesIndex, TreasureIndex } from "../types/content";
 import { monthDay } from "../utils/date";
 import { setPageMeta } from "../utils/meta";
 
 const route = useRoute();
 const isTreasure = computed(() => route.path.startsWith("/treasure"));
 
-const openIndex = ref<OpenIndex | null>(null);
+const notesIndex = ref<NotesIndex | null>(null);
 const treasureIndex = ref<TreasureIndex | null>(null);
 const error = ref("");
 
-const chapterTotal = computed(() => (openIndex.value?.projects ?? []).reduce((sum, item) => sum + item.chapters, 0));
+const chapterTotal = computed(() => (notesIndex.value?.projects ?? []).reduce((sum, item) => sum + item.chapters, 0));
 
 const resourceTotal = computed(() =>
   (treasureIndex.value?.categories ?? []).reduce((sum, item) => sum + item.count, 0)
@@ -36,7 +36,7 @@ const stats = computed(() => {
         since
       ]
     : [
-        { value: String(openIndex.value?.projects.length ?? 0), label: text.home.stats.books },
+        { value: String(notesIndex.value?.projects.length ?? 0), label: text.home.stats.books },
         { value: String(chapterTotal.value), label: text.home.stats.chapters },
         since
       ];
@@ -45,7 +45,7 @@ const stats = computed(() => {
 const points = computed(() => (isTreasure.value ? resourceTotal.value : chapterTotal.value));
 
 // 两个页签最近更新共用一段列表，取哪棵树跟着页签走
-const updates = computed(() => (isTreasure.value ? treasureIndex.value?.updates : openIndex.value?.updates) ?? []);
+const updates = computed(() => (isTreasure.value ? treasureIndex.value?.updates : notesIndex.value?.updates) ?? []);
 
 // 进哪个页签取哪棵树，取过的留在 ref 里，来回切不重复请求
 watch(
@@ -60,7 +60,7 @@ watch(
         return;
       }
 
-      openIndex.value = openIndex.value ?? (await loadOpenIndex());
+      notesIndex.value = notesIndex.value ?? (await loadNotesIndex());
       setPageMeta(`${site.wordmark} · ${site.name}`, site.metaDescription);
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : text.common.readFailed;
@@ -91,10 +91,10 @@ watch(
   </section>
 
   <section v-else id="projects" class="section">
-    <SectionHead :title="text.home.section.open" :meta="text.home.meta.books(openIndex?.projects.length ?? 0)" />
+    <SectionHead :title="text.home.section.notes" :meta="text.home.meta.books(notesIndex?.projects.length ?? 0)" />
     <p v-if="error" class="section__error">{{ error }}</p>
     <div v-else class="grid">
-      <BookCard v-for="item in openIndex?.projects ?? []" :key="item.id" :project="item" />
+      <BookCard v-for="item in notesIndex?.projects ?? []" :key="item.id" :project="item" />
     </div>
   </section>
 

@@ -2,7 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import BrandMark from "./BrandMark.vue";
-import { loadOpenIndex } from "../api/open";
+import SupportEntry from "./SupportEntry.vue";
+import { loadNotesIndex } from "../api/notes";
 import { site } from "../config/site";
 import { text } from "../config/text";
 import { useSearch } from "../composables/useSearch";
@@ -25,7 +26,7 @@ async function toggleMenu() {
   if (!menuOpen.value || projects.value.length) return;
 
   try {
-    projects.value = (await loadOpenIndex()).projects;
+    projects.value = (await loadNotesIndex()).projects;
   } catch {
     projects.value = [];
   }
@@ -71,7 +72,7 @@ onBeforeUnmount(() => {
     </RouterLink>
 
     <nav class="header__nav">
-      <RouterLink class="header__link" :class="{ 'is-active': !isTreasure }" to="/">{{ text.header.tabs.open }}</RouterLink>
+      <RouterLink class="header__link" :class="{ 'is-active': !isTreasure }" to="/">{{ text.header.tabs.notes }}</RouterLink>
       <RouterLink class="header__link" :class="{ 'is-active': isTreasure }" to="/treasure">{{
         text.header.tabs.treasure
       }}</RouterLink>
@@ -88,6 +89,8 @@ onBeforeUnmount(() => {
         <span class="header__search-text">{{ text.header.search }}</span>
         <kbd>{{ text.header.searchKey }}</kbd>
       </button>
+
+      <SupportEntry />
 
       <button
         class="header__icon"
@@ -133,7 +136,7 @@ onBeforeUnmount(() => {
 
       <Transition name="sheet">
         <div v-if="menuOpen" class="sheet">
-          <RouterLink class="sheet__link" to="/">{{ text.header.tabs.open }}</RouterLink>
+          <RouterLink class="sheet__link" to="/">{{ text.header.tabs.notes }}</RouterLink>
           <RouterLink class="sheet__link" to="/treasure">{{ text.header.tabs.treasure }}</RouterLink>
 
           <p class="sheet__label">{{ text.header.shelf }}</p>

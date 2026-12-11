@@ -1,7 +1,7 @@
-// 站点分两棵树：开放馆是章书，珍藏馆是分类与资源
+// 站点分两棵树：私家笔记是章书，珍藏馆是分类与资源
 import type { LinkStatus } from "../constants/status";
 
-export type Scope = "open" | "treasure";
+export type Scope = "notes" | "treasure";
 
 export interface ChapterMeta {
   order: number;
@@ -53,7 +53,7 @@ export interface UpdateItem {
   href: string;
 }
 
-export interface OpenIndex {
+export interface NotesIndex {
   updatedAt: string;
   projects: ProjectCardData[];
   updates: UpdateItem[];
@@ -116,8 +116,8 @@ interface SearchDocBase {
   href: string;
 }
 
-export interface OpenSearchDoc extends SearchDocBase {
-  scope: "open";
+export interface NotesSearchDoc extends SearchDocBase {
+  scope: "notes";
   volume: string;
 }
 
@@ -126,7 +126,7 @@ export interface TreasureSearchDoc extends SearchDocBase {
 }
 
 // 两棵树共用一个判分函数，差异只在这几个字段上，用联合类型摆明白
-export type SearchDoc = OpenSearchDoc | TreasureSearchDoc;
+export type SearchDoc = NotesSearchDoc | TreasureSearchDoc;
 
 export interface SearchShard {
   id: string;

@@ -36,6 +36,8 @@
         <p class="chapter__summary">{{ article.summary }}</p>
         <div ref="bodyRef" class="chapter__body md-body" v-html="article.html" @click="onBodyClick" />
 
+        <SupportEntry variant="inline" />
+
         <nav v-if="prevChapter || nextChapter" class="pager" :aria-label="text.chapter.pagerLabel">
           <RouterLink v-if="prevChapter" class="pager__item" :to="prevChapter.to">
             <span class="pager__hint">{{ text.chapter.prev }}</span>
@@ -97,9 +99,10 @@
 import { computed, createApp, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { App } from "vue";
 import { RouterLink } from "vue-router";
-import { loadBook, loadChapter, hasProject } from "../api/open";
+import { loadBook, loadChapter, hasProject } from "../api/notes";
 import { ContentError } from "../api/request";
 import ChapterNav from "../components/ChapterNav.vue";
+import SupportEntry from "../components/SupportEntry.vue";
 import SkeletonBlock from "../components/SkeletonBlock.vue";
 import { demos } from "../components/demos";
 import { site } from "../config/site";

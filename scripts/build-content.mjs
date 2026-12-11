@@ -7,7 +7,7 @@ import containers from "./md-containers.mjs";
 import codeBlocks from "./md-code.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
-const openDir = path.join(repoRoot, "content", "open");
+const notesDir = path.join(repoRoot, "content", "notes");
 const treasureDir = path.join(repoRoot, "content", "treasure");
 const outputDir = path.join(repoRoot, "app", "web", "public", "content");
 const healthFile = path.join(treasureDir, "health.json");
@@ -161,7 +161,7 @@ async function buildBook(projectId, bookDir, manifestFile, manifest, dirOrder) {
       const payload = await renderChapter(path.join(volumePath, fileName));
 
       await writeJson(
-        path.join(outputDir, "open", projectId, String(volume.order), `${chapter.order}.json`),
+        path.join(outputDir, "notes", projectId, String(volume.order), `${chapter.order}.json`),
         payload
       );
 
@@ -174,7 +174,7 @@ async function buildBook(projectId, bookDir, manifestFile, manifest, dirOrder) {
 
       docs.push({
         id: `${projectId}/${volume.order}/${chapter.order}`,
-        scope: "open",
+        scope: "notes",
         title: payload.title,
         summary: payload.summary,
         volume: volume.title,
@@ -216,13 +216,13 @@ async function buildBook(projectId, bookDir, manifestFile, manifest, dirOrder) {
     book.order = order;
   }
 
-  await writeJson(path.join(outputDir, "open", projectId, "book.json"), book);
+  await writeJson(path.join(outputDir, "notes", projectId, "book.json"), book);
 
   // 一本书一个分片，文件名带 scope，书 id 和分类 id 撞了也不会互相覆盖
-  await writeJson(path.join(outputDir, "search", `open-${projectId}.json`), {
+  await writeJson(path.join(outputDir, "search", `notes-${projectId}.json`), {
     id: projectId,
     name: manifest.name,
-    scope: "open",
+    scope: "notes",
     docs
   });
 
@@ -258,12 +258,12 @@ function pickUpdates(entries, perGroup = 2, limit = 5) {
     .slice(0, limit);
 }
 
-async function buildOpen() {
+async function buildNotes() {
   const built = [];
   const takenIds = new Set();
 
-  for (const dirName of await listDirs(openDir)) {
-    const bookDir = path.join(openDir, dirName);
+  for (const dirName of await listDirs(notesDir)) {
+    const bookDir = path.join(notesDir, dirName);
     const manifestFile = path.join(bookDir, "manifest.json");
     const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
 
@@ -290,7 +290,7 @@ async function buildOpen() {
   // 最近更新按书轮流取，规则见 pickUpdates
   const updates = pickUpdates(built.flatMap((entry) => entry.items));
 
-  await writeJson(path.join(outputDir, "open", "index.json"), {
+  await writeJson(path.join(outputDir, "notes", "index.json"), {
     updatedAt: toDateText(new Date()),
     projects,
     updates
@@ -299,7 +299,7 @@ async function buildOpen() {
   const sources = projects.map((item) => ({
     id: item.id,
     name: item.name,
-    scope: "open",
+    scope: "notes",
     count: item.chapters
   }));
 
@@ -436,19 +436,19 @@ async function main() {
   // 每次从空白开始，改过名的单元不会留下上次的残骸
   await rm(outputDir, { recursive: true, force: true });
 
-  const open = await buildOpen();
+  const notes = await buildNotes();
   const treasure = await buildTreasure();
 
   await writeJson(path.join(outputDir, "search", "index.json"), {
     generatedAt: toDateText(new Date()),
-    sources: [...open.sources, ...treasure.sources]
+    sources: [...notes.sources, ...treasure.sources]
   });
 
-  const chapterCount = open.projects.reduce((sum, project) => sum + project.chapters, 0);
+  const chapterCount = notes.projects.reduce((sum, project) => sum + project.chapters, 0);
   const resourceCount = treasure.cards.reduce((sum, card) => sum + card.count, 0);
 
   console.log(
-    `内容构建完成：${open.projects.length} 本书 ${chapterCount} 章，${treasure.cards.length} 个分类 ${resourceCount} 个条目`
+    `内容构建完成：${notes.projects.length} 本书 ${chapterCount} 章，${treasure.cards.length} 个分类 ${resourceCount} 个条目`
   );
 }
 

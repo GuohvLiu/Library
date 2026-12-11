@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
-import { hasProject, loadBook } from "../api/open";
+import { hasProject, loadBook } from "../api/notes";
 import PageHead from "../components/PageHead.vue";
 import SkeletonBlock from "../components/SkeletonBlock.vue";
 import StatusPill from "../components/StatusPill.vue";

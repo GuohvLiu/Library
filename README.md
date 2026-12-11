@@ -1,10 +1,10 @@
 # Guohv 的图书馆
 
-书架分馆：开放馆放自己写的书，珍藏馆分类整理值得留下的资料。全站纯静态、免登录，构建完就是一堆文件。
+书架分馆：私家笔记放自己写的书，珍藏馆分类整理值得留下的资料。全站纯静态、免登录，构建完就是一堆文件。
 
-[![许可](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-3b5bdb?style=flat-square)](LICENSE)[![内容许可](https://img.shields.io/badge/%E5%86%85%E5%AE%B9-CC%20BY--NC--SA%204.0-3b5bdb?style=flat-square)](LICENSE-CONTENT.md)[![ci](https://img.shields.io/github/actions/workflow/status/GuohvLiu/Library/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/GuohvLiu/Library/actions/workflows/ci.yml)[![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)[![Vite](https://img.shields.io/badge/Vite-7-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)[![Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+[![许可](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-3b5bdb?style=flat-square)](LICENSE)[![内容许可](https://img.shields.io/badge/%E5%86%85%E5%AE%B9-CC%20BY--NC--SA%204.0-3b5bdb?style=flat-square)](LICENSE-CONTENT.md)[![ci](https://img.shields.io/github/actions/workflow/status/GuohvLiu/Library/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/GuohvLiu/Library/actions/workflows/ci.yml)[![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)[![Vite](https://img.shields.io/badge/Vite-7-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)[![Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white) ](https://workers.cloudflare.com)
 
-开放馆是 Markdown 写的书，珍藏馆是带网盘地址的条目，构建时全部编译成 JSON。运行时只有静态文件和一个兜底的 Worker——没有数据库，没有登录，也没有后台。
+私家笔记是 Markdown 写的书，珍藏馆是带网盘地址的条目，构建时全部编译成 JSON。运行时只有静态文件和一个兜底的 Worker——没有数据库，没有登录，也没有后台。
 
 ## 目录一览
 
@@ -23,10 +23,10 @@
 
 ## 界面预览
 
-| 首页 · 开放馆 | 首页 · 珍藏馆 |
-| --- | --- |
-| ![首页](docs/images/home.png) | ![珍藏馆](docs/images/treasure.png) |
-| **分类目录** | **条目详情** |
+| 首页 · 私家笔记                       | 首页 · 珍藏馆                         |
+| ------------------------------------- | ------------------------------------- |
+| ![首页](docs/images/home.png)         | ![珍藏馆](docs/images/treasure.png)   |
+| **分类目录**                          | **条目详情**                          |
 | ![分类目录](docs/images/category.png) | ![条目详情](docs/images/resource.png) |
 
 章页三栏：左侧目录、中间正文、右侧本页目录，代码块带行号、行高亮与复制。
@@ -82,7 +82,7 @@ npm run deploy
 
 ## 书架分馆
 
-**开放馆**是本站主体，内容是 Markdown 写的书，两层目录（卷 → 章），一章一页，三栏阅读版式：左侧目录、中间正文、右本页目录，代码块带复制与行高亮，可运行示例用 `:::demo` 挂真实 Vue 组件。
+**私家笔记**是本站主体，内容是 Markdown 写的书，两层目录（卷 → 章），一章一页，三栏阅读版式：左侧目录、中间正文、右本页目录，代码块带复制与行高亮，可运行示例用 `:::demo` 挂真实 Vue 组件。
 
 **珍藏馆**只存书目与网盘地址，不存文件、不代理下载。分类带序号前缀，条目列出提取码与链接状态；状态由每周体检维护，失效的条目在详情页标题旁和列表里都会标出来。条目本身跟着网盘走：网盘里多一个文件，站上多一条；网盘里拿掉，站上也拿掉。
 
@@ -110,7 +110,7 @@ library/
 │   │       └── utils/        日期、meta、搜索打分
 │   └── api-worker/           Hono Worker：/api 与 SPA 回退
 ├── content/
-│   ├── open/                 开放馆：manifest + 卷目录 + 章 md
+│   ├── notes/                私家笔记：manifest + 卷目录 + 章 md
 │   └── treasure/             珍藏馆：分类 manifest + 条目 md + health.json
 ├── scripts/                  内容构建、Markdown 渲染、链接体检
 ├── docs/                     部署说明、设计取舍、页面截图
@@ -142,30 +142,32 @@ library/
 
 界面上的文字、站点身份、状态名都不许写死在组件里：
 
-| 位置 | 管什么 |
-| --- | --- |
-| `app/web/site.json` | 站点名、标识、描述、语言、主题色、主题存储键、外链、许可、sw 版本 |
-| `app/web/src/config/site.ts` | 读上面那份 JSON，导出给代码用 |
-| `app/web/src/config/text.ts` | 全部界面文案，带插值的写成函数 |
-| `app/web/src/constants/status.ts` | 链接状态的取值与显示名；书与分类的状态不在这里，写在各自己的 `manifest.json` |
-| `app/web/src/utils/date.ts` | 日期格式化，`updated` 的显示统一走这里 |
-| `app/web/src/styles/tokens.css` | 设计 token：栅格宽度、圆角、主色、警示色 |
+| 位置                              | 管什么                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `app/web/site.json`               | 站点名、标识、描述、语言、主题色、主题存储键、外链、许可、sw 版本            |
+| `app/web/src/config/site.ts`      | 读上面那份 JSON，导出给代码用                                                |
+| `app/web/src/config/text.ts`      | 全部界面文案，带插值的写成函数                                               |
+| `app/web/src/constants/status.ts` | 链接状态的取值与显示名；书与分类的状态写在各自 `manifest.json`，这里只登记显示名与款式 |
+| `app/web/src/utils/date.ts`       | 日期格式化，`updated` 的显示统一走这里                                       |
+| `app/web/src/styles/tokens.css`   | 设计 token：栅格宽度、圆角、主色、警示色、状态标配色                         |
 
 `site.json` 在构建时被 Vite 配置读走，注入到 `index.html`、`manifest.webmanifest`、`sw.js`，所以改站点名不用动这三处；改完要重启 `npm run dev`，热更新不会重读它。
 
 ## 常用命令
 
-| 命令 | 作用 |
-| --- | --- |
-| `npm install` | 装依赖 |
-| `npm run dev` | 编译内容后起 Vite，5173 |
-| `npm run build:content` | Markdown 编译成 JSON |
-| `npm run typecheck` | `vue-tsc --noEmit` |
-| `npm run build` | 编译内容 + 构建前端 |
-| `npm run preview` | 预览构建产物 |
-| `npm run cf:dev` | 完整构建后起 Worker，8787，看真实的静态与回退顺序 |
-| `npm run check:links` | 本地跑一遍网盘链接体检 |
-| `npm run deploy` | 完整构建后部署到 Cloudflare |
+| 命令                    | 作用                                              |
+| ----------------------- | ------------------------------------------------- |
+| `npm install`           | 装依赖                                            |
+| `npm run dev`           | 编译内容后起 Vite，5173                           |
+| `npm run build:content` | Markdown 编译成 JSON                              |
+| `npm run typecheck`     | `vue-tsc --noEmit`                                |
+| `npm run build`         | 编译内容 + 构建前端                               |
+| `npm run preview`       | 预览构建产物                                      |
+| `npm run cf:dev`        | 完整构建后起 Worker，8787，看真实的静态与回退顺序 |
+| `npm run crawl`         | 跑一次网盘爬取，生成或更新条目 md                 |
+| `npm run crawl:dry`     | 只列目录、建分享，不写文件                        |
+| `npm run check:links`   | 本地跑一遍网盘链接体检                            |
+| `npm run deploy`        | 完整构建后部署到 Cloudflare                       |
 
 ## 链接体检
 
@@ -181,9 +183,9 @@ Worker 名 `library`，静态产物来自 `app/web/dist`，`/api/*` 先过 Worke
 
 ## 项目状态
 
-框架已跑通，内容在补。开放馆与珍藏馆往里加什么，取决于作者自己读什么、写什么，这份说明不逐本登记，打开站点首页即可看到现有书目。
+框架已跑通，内容在补。私家笔记与珍藏馆往里加什么，取决于作者自己读什么、写什么，这份说明不逐本登记，打开站点首页即可看到现有书目。
 
-写作口径只有一个来源：开放馆下的《站内书写规范》。珍藏馆现有条目中包含占位地址，会按正式规范逐条重录。
+写作口径只有一个来源：私家笔记下的《站内书写规范》。珍藏馆现有条目中包含占位地址，会按正式规范逐条重录。
 
 ## 许可声明
 

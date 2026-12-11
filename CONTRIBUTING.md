@@ -22,20 +22,20 @@ npm run dev
 
 常用命令：
 
-| 命令 | 作用 |
-| --- | --- |
+| 命令                    | 作用                                       |
+| ----------------------- | ------------------------------------------ |
 | `npm run build:content` | 编译内容，产物在 `app/web/public/content/` |
-| `npm run check:links` | 本地跑一遍网盘链接体检 |
-| `npm run typecheck` | 类型检查，提交前必须过 |
-| `npm run build` | 完整构建，提交前必须过 |
-| `npm run preview` | 预览构建产物 |
+| `npm run check:links`   | 本地跑一遍网盘链接体检                     |
+| `npm run typecheck`     | 类型检查，提交前必须过                     |
+| `npm run build`         | 完整构建，提交前必须过                     |
+| `npm run preview`       | 预览构建产物                               |
 
 ## 目录约定
 
 ```
 app/web/          前端（Vue3 + Vite）
 app/api-worker/   Worker（Hono），目前只留骨架
-content/open/     开放馆的书
+content/notes/     私家笔记的书
 content/treasure/ 珍藏馆的条目
 scripts/          内容构建与链接体检
 docs/             工程与内容规范
@@ -45,7 +45,7 @@ docs/             工程与内容规范
 
 ## 章的写法
 
-新增一本书：在 `content/open/` 下建目录 `书id`，放 `manifest.json`：
+新增一本书：在 `content/notes/` 下建目录 `书id`，放 `manifest.json`：
 
 ```json
 {
@@ -63,7 +63,7 @@ docs/             工程与内容规范
 卷与章是两层目录，都以 `NN-名字` 命名：
 
 ```
-content/open/01-基本语法/01-基本写法/04-头部信息.md
+content/notes/01-基本语法/01-基本写法/04-头部信息.md
 ```
 
 - 序号从 `01` 起，卷可以从 `00` 起当引子。

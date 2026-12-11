@@ -17,7 +17,9 @@
         --accent: #3b5bdb;
         --accent-2: #eef1fd;
         --mono: "JetBrains Mono", "SFMono-Regular", Consolas, Menlo, monospace;
-        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --sans:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
       }
       [data-theme="dark"] {
         --bg: #0e1116;
@@ -351,8 +353,10 @@
         height: 220px;
         margin: 0 auto;
         background:
-          linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0/22px 22px,
-          linear-gradient(to bottom, var(--line) 1px, transparent 1px) 0 0/22px 22px;
+          linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0/22px
+            22px,
+          linear-gradient(to bottom, var(--line) 1px, transparent 1px) 0 0/22px
+            22px;
         border: 1px solid var(--line-2);
         border-radius: 6px;
         display: grid;
@@ -431,7 +435,13 @@
     </svg>
 
     <header>
-      <svg width="20" height="20" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+      <svg
+        width="20"
+        height="20"
+        style="color: var(--accent); fill: currentColor"
+      >
+        <use href="#shelf" />
+      </svg>
       <span class="name">library</span>
       <span class="tag">标识规范 v1</span>
       <span class="sp"></span>
@@ -440,11 +450,20 @@
 
     <main>
       <h1>library 的标识与图标</h1>
-      <p class="lede">三根书脊 + 一道书架底线。不画书页、不用字母，是因为它要能缩到 16px 还认得出来。</p>
+      <p class="lede">
+        三根书脊 + 一道书架底线。不画书页、不用字母，是因为它要能缩到 16px
+        还认得出来。
+      </p>
 
       <!-- 主标识 -->
       <div class="card brand">
-        <svg width="44" height="44" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+        <svg
+          width="44"
+          height="44"
+          style="color: var(--accent); fill: currentColor"
+        >
+          <use href="#shelf" />
+        </svg>
         <div>
           <div class="word">library</div>
           <div class="sub">书架上的每一个经验，都在同一个域名之下</div>
@@ -455,31 +474,73 @@
       <h2>尺寸阶梯</h2>
       <div class="card sizes">
         <figure>
-          <svg width="16" height="16" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+          <svg
+            width="16"
+            height="16"
+            style="color: var(--accent); fill: currentColor"
+          >
+            <use href="#shelf" />
+          </svg>
           <figcaption>16</figcaption>
         </figure>
         <figure>
-          <svg width="20" height="20" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+          <svg
+            width="20"
+            height="20"
+            style="color: var(--accent); fill: currentColor"
+          >
+            <use href="#shelf" />
+          </svg>
           <figcaption>20</figcaption>
         </figure>
         <figure>
-          <svg width="24" height="24" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+          <svg
+            width="24"
+            height="24"
+            style="color: var(--accent); fill: currentColor"
+          >
+            <use href="#shelf" />
+          </svg>
           <figcaption>24</figcaption>
         </figure>
         <figure>
-          <svg width="32" height="32" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+          <svg
+            width="32"
+            height="32"
+            style="color: var(--accent); fill: currentColor"
+          >
+            <use href="#shelf" />
+          </svg>
           <figcaption>32</figcaption>
         </figure>
         <figure>
-          <svg width="48" height="48" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+          <svg
+            width="48"
+            height="48"
+            style="color: var(--accent); fill: currentColor"
+          >
+            <use href="#shelf" />
+          </svg>
           <figcaption>48</figcaption>
         </figure>
         <figure>
-          <svg width="72" height="72" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+          <svg
+            width="72"
+            height="72"
+            style="color: var(--accent); fill: currentColor"
+          >
+            <use href="#shelf" />
+          </svg>
           <figcaption>72</figcaption>
         </figure>
         <figure>
-          <svg width="104" height="104" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+          <svg
+            width="104"
+            height="104"
+            style="color: var(--accent); fill: currentColor"
+          >
+            <use href="#shelf" />
+          </svg>
           <figcaption>104</figcaption>
         </figure>
       </div>
@@ -489,22 +550,40 @@
       <div class="grid g2">
         <div class="panel light">
           <div class="row">
-            <svg class="ico" width="28" height="28" fill="currentColor"><use href="#shelf" /></svg>
-            <svg class="ico" width="20" height="20" fill="currentColor"><use href="#shelf" /></svg>
-            <svg class="ico" width="16" height="16" fill="currentColor"><use href="#shelf" /></svg>
+            <svg class="ico" width="28" height="28" fill="currentColor">
+              <use href="#shelf" />
+            </svg>
+            <svg class="ico" width="20" height="20" fill="currentColor">
+              <use href="#shelf" />
+            </svg>
+            <svg class="ico" width="16" height="16" fill="currentColor">
+              <use href="#shelf" />
+            </svg>
           </div>
-          <span class="mono" style="font-size: 11px; color: #7c848f">#3b5bdb</span>
+          <span class="mono" style="font-size: 11px; color: #7c848f"
+            >#3b5bdb</span
+          >
         </div>
         <div class="panel dark">
           <div class="row">
-            <svg class="ico" width="28" height="28" fill="currentColor"><use href="#shelf" /></svg>
-            <svg class="ico" width="20" height="20" fill="currentColor"><use href="#shelf" /></svg>
-            <svg class="ico" width="16" height="16" fill="currentColor"><use href="#shelf" /></svg>
+            <svg class="ico" width="28" height="28" fill="currentColor">
+              <use href="#shelf" />
+            </svg>
+            <svg class="ico" width="20" height="20" fill="currentColor">
+              <use href="#shelf" />
+            </svg>
+            <svg class="ico" width="16" height="16" fill="currentColor">
+              <use href="#shelf" />
+            </svg>
           </div>
-          <span class="mono" style="font-size: 11px; color: #79838f">#8ea6ff</span>
+          <span class="mono" style="font-size: 11px; color: #79838f"
+            >#8ea6ff</span
+          >
         </div>
       </div>
-      <p class="note">深色模式不是把颜色调亮就完事：底色变深后，纯蓝对比度不够，要往浅蓝推一档才清楚。</p>
+      <p class="note">
+        深色模式不是把颜色调亮就完事：底色变深后，纯蓝对比度不够，要往浅蓝推一档才清楚。
+      </p>
 
       <!-- 应用图标 -->
       <h2>应用图标</h2>
@@ -544,9 +623,17 @@
         </div>
         <div style="flex: 1; min-width: 220px">
           <ul class="spec">
-            <li><b>圆角</b><span>112 / 512，约 22%，接近系统桌面图标的比例</span></li>
-            <li><b>安全区</b><span>maskable 版把符号收进中心 50%，被裁成圆形也不掉书</span></li>
-            <li><b>底色</b><span>自上而下的微渐变，纯色在深色桌面上会显得发闷</span></li>
+            <li>
+              <b>圆角</b><span>112 / 512，约 22%，接近系统桌面图标的比例</span>
+            </li>
+            <li>
+              <b>安全区</b
+              ><span>maskable 版把符号收进中心 50%，被裁成圆形也不掉书</span>
+            </li>
+            <li>
+              <b>底色</b
+              ><span>自上而下的微渐变，纯色在深色桌面上会显得发闷</span>
+            </li>
           </ul>
         </div>
       </div>
@@ -559,7 +646,13 @@
           <div class="apps-grid">
             <div class="a">
               <div class="sq">
-                <svg width="26" height="26" style="color: #8ea6ff; fill: currentColor"><use href="#shelf" /></svg>
+                <svg
+                  width="26"
+                  height="26"
+                  style="color: #8ea6ff; fill: currentColor"
+                >
+                  <use href="#shelf" />
+                </svg>
               </div>
               <span class="nm">library</span>
             </div>
@@ -599,7 +692,9 @@
             <div class="sq"></div>
           </div>
         </div>
-        <p class="note" style="text-align: center">浅色描边在深色桌面上会糊，所以主屏用的是深底 + 浅蓝符号。</p>
+        <p class="note" style="text-align: center">
+          浅色描边在深色桌面上会糊，所以主屏用的是深底 + 浅蓝符号。
+        </p>
       </div>
 
       <!-- 标签页 -->
@@ -608,14 +703,21 @@
         <div class="tabs">
           <div class="tab idle"><span>新建标签页</span></div>
           <div class="tab">
-            <svg width="13" height="13" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg
+            <svg
+              width="13"
+              height="13"
+              style="color: var(--accent); fill: currentColor"
+            >
+              <use href="#shelf" /></svg
             ><span>library</span>
           </div>
-          <div class="tab idle"><span>开放馆 · 数据存取</span></div>
+          <div class="tab idle"><span>私家笔记 · 数据存取</span></div>
         </div>
         <div class="tabbar"></div>
       </div>
-      <p class="note">16px 是生死线：三道书脊之间留了 1 个单位空隙，缩到这个尺寸还分得开。</p>
+      <p class="note">
+        16px 是生死线：三道书脊之间留了 1 个单位空隙，缩到这个尺寸还分得开。
+      </p>
 
       <!-- 构造 -->
       <h2>构造与规范</h2>
@@ -623,16 +725,26 @@
         <div class="card pad">
           <div class="gridbox">
             <span class="safe"></span>
-            <svg width="150" height="150" style="color: var(--accent); fill: currentColor"><use href="#shelf" /></svg>
+            <svg
+              width="150"
+              height="150"
+              style="color: var(--accent); fill: currentColor"
+            >
+              <use href="#shelf" />
+            </svg>
           </div>
-          <p class="note" style="text-align: center">24 × 24 网格；虚线为 maskable 安全区</p>
+          <p class="note" style="text-align: center">
+            24 × 24 网格；虚线为 maskable 安全区
+          </p>
         </div>
         <div class="card pad">
           <ul class="spec">
             <li><b>最小尺寸</b><span>16px，再小改用纯色块</span></li>
             <li><b>留白</b><span>四周至少留 4.6 个单位，不贴边</span></li>
             <li><b>单色</b><span>只用一种颜色，不做双色、不加投影</span></li>
-            <li><b>禁止</b><span>拉伸、旋转、描边、加字、放进圆形外的容器</span></li>
+            <li>
+              <b>禁止</b><span>拉伸、旋转、描边、加字、放进圆形外的容器</span>
+            </li>
           </ul>
           <div class="swatches" style="margin-top: 14px">
             <span class="sw"><i style="background: #3b5bdb"></i>#3b5bdb</span>
@@ -646,18 +758,35 @@
       <div class="card pad">
         <ul class="spec">
           <li><b>favicon</b><span class="mono">/favicon.svg</span></li>
-          <li><b>apple-touch</b><span class="mono">/apple-touch-icon.png · 180×180</span></li>
-          <li><b>PWA</b><span class="mono">/icon-192.png、/icon-512.png、/icon-maskable-512.png</span></li>
-          <li><b>manifest</b><span class="mono">name: library · theme_color: #3b5bdb</span></li>
+          <li>
+            <b>apple-touch</b
+            ><span class="mono">/apple-touch-icon.png · 180×180</span>
+          </li>
+          <li>
+            <b>PWA</b
+            ><span class="mono"
+              >/icon-192.png、/icon-512.png、/icon-maskable-512.png</span
+            >
+          </li>
+          <li>
+            <b>manifest</b
+            ><span class="mono">name: library · theme_color: #3b5bdb</span>
+          </li>
         </ul>
-        <p class="note">PNG 由 SVG 导出：先 `sharp` 转三档，再放进 `public/`；仓库里只留 SVG 作为唯一源文件。</p>
+        <p class="note">
+          PNG 由 SVG 导出：先 `sharp` 转三档，再放进 `public/`；仓库里只留 SVG
+          作为唯一源文件。
+        </p>
       </div>
     </main>
 
     <script>
       document.getElementById("theme").addEventListener("click", function () {
         var root = document.documentElement;
-        root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        root.setAttribute(
+          "data-theme",
+          root.getAttribute("data-theme") === "dark" ? "light" : "dark",
+        );
       });
     </script>
   </body>
