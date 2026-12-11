@@ -16,7 +16,7 @@ const updatedText = computed(() => updatedLabel(props.category.updatedAt));
 
 <template>
   <BaseCard :to="`/treasure/${category.id}`">
-    <CardHead :name="category.name" :badge="category.status">
+    <CardHead :name="category.name" :status="category.status">
       <template #icon><CategoryIcon :id="category.id" /></template>
     </CardHead>
 

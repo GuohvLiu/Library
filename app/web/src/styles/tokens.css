@@ -27,6 +27,21 @@
 
   --lib-color-ok: #2f9e6b;
 
+  /* 卡片状态标：done 实心胶囊、live 描边胶囊、todo 竖线牌、wip 虚线框、open 方角实底 */
+  --lib-status-done-fg: #2c7a55;
+  --lib-status-done-bg: #ecf8f1;
+  --lib-status-live-fg: var(--lib-color-primary);
+  --lib-status-live-line: var(--lib-color-primary-line);
+  --lib-status-todo-fg: #77808d;
+  --lib-status-todo-bg: #f3f4f6;
+  --lib-status-todo-line: #a9b1bd;
+  --lib-status-wip-fg: #6b7280;
+  --lib-status-wip-line: #ccd3dc;
+  --lib-status-open-fg: #8a5a12;
+  --lib-status-open-bg: #fdf6e8;
+  --lib-status-plain-fg: var(--lib-color-text-muted);
+  --lib-status-plain-bg: var(--lib-color-bg-soft);
+
   --lib-font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --lib-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
@@ -72,6 +87,16 @@
   --lib-color-warn-line: #3d3220;
 
   --lib-color-ok: #56c08c;
+
+  --lib-status-done-fg: #7fd3a6;
+  --lib-status-done-bg: #16261d;
+  --lib-status-todo-fg: #8b93a1;
+  --lib-status-todo-bg: #14181e;
+  --lib-status-todo-line: #46505e;
+  --lib-status-wip-fg: #9aa3af;
+  --lib-status-wip-line: #333c48;
+  --lib-status-open-fg: #e3b872;
+  --lib-status-open-bg: #241d12;
 
   --lib-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
 }

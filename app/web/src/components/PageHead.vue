@@ -43,6 +43,11 @@ import BrandMark from "./BrandMark.vue";
 }
 
 .head__title {
+  // 书名和状态标排一行，书名长了就换行，别把标挤没
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
   font-size: 32px;
   font-weight: 680;
   letter-spacing: -0.02em;

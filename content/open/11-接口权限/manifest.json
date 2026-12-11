@@ -4,5 +4,5 @@
   "name": "接口权限",
   "summary": "Promise 与 Axios 怎么发请求，微信登录与 RBAC 怎么发权限，两头接上",
   "tags": ["Axios","微信登录","RBAC"],
-  "status": "连载中"
+  "status": "待整理"
 }

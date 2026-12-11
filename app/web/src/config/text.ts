@@ -74,8 +74,7 @@ export const text = {
     missingTitle: "没有这本书",
     missingDesc: (project: string) =>
       `路径里的「${project}」对不上书架上的任何一本。搜一下书名，或者回首页看看都有哪些。`,
-    meta: (volumes: number, chapters: number, status: string) =>
-      `${volumes} 卷 · ${chapters} 章 · ${status}`,
+    meta: (volumes: number, chapters: number) => `${volumes} 卷 · ${chapters} 章`,
     title: {
       missing: `这本书不在书架上 · ${brand}`
     }

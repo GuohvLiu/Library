@@ -16,7 +16,7 @@ const updatedText = computed(() => updatedLabel(props.project.updatedAt));
 
 <template>
   <BaseCard :to="project.href">
-    <CardHead :name="project.name" :badge="project.status">
+    <CardHead :name="project.name" :status="project.status">
       <template #icon><BrandMark /></template>
     </CardHead>
 

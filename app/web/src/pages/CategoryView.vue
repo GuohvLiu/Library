@@ -5,6 +5,7 @@ import { loadCategory } from "../api/treasure";
 import PageHead from "../components/PageHead.vue";
 import ResourceRow from "../components/ResourceRow.vue";
 import SkeletonBlock from "../components/SkeletonBlock.vue";
+import StatusPill from "../components/StatusPill.vue";
 import { text } from "../config/text";
 import type { Category } from "../types/content";
 import { setPageMeta } from "../utils/meta";
@@ -36,7 +37,10 @@ onMounted(async () => {
 
     <template v-if="detail">
       <PageHead>
-        <template #title>{{ detail.name }}</template>
+        <template #title>
+          <span>{{ detail.name }}</span>
+          <StatusPill :status="detail.status" />
+        </template>
         <template #summary>{{ detail.summary }}</template>
         <template #meta>{{ text.treasure.meta(detail.resources.length) }}</template>
       </PageHead>

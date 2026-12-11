@@ -18,10 +18,11 @@
         <template #title>
           <span v-if="book">{{ book.name }}</span>
           <SkeletonBlock v-else w="280px" h="32px" />
+          <StatusPill v-if="book" :status="book.status" />
         </template>
         <template v-if="book" #summary>{{ book.summary }}</template>
         <template v-if="book" #meta>
-          {{ text.book.meta(book.volumes.length, book.chapters, book.status) }}
+          {{ text.book.meta(book.volumes.length, book.chapters) }}
         </template>
       </PageHead>
 
@@ -56,6 +57,7 @@ import { RouterLink } from "vue-router";
 import { hasProject, loadBook } from "../api/open";
 import PageHead from "../components/PageHead.vue";
 import SkeletonBlock from "../components/SkeletonBlock.vue";
+import StatusPill from "../components/StatusPill.vue";
 import { site } from "../config/site";
 import { text } from "../config/text";
 import { useSearch } from "../composables/useSearch";
