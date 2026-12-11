@@ -29,7 +29,7 @@ const p = new Promise((resolve, reject) => {
 ```
 
 ```js
-p.then((v) => console.log(v));  // 好了
+p.then((v) => console.log(v)); // 好了
 ```
 
 ## 消费
@@ -52,9 +52,9 @@ finally  不论成败都执行
 
 ```js
 Promise.resolve(1)
-  .then((v) => v + 1)      // 返回 2
-  .then((v) => v * 10)     // 返回 20
-  .then((v) => console.log(v));  // 20
+  .then((v) => v + 1) // 返回 2
+  .then((v) => v * 10) // 返回 20
+  .then((v) => console.log(v)); // 20
 ```
 
 **`then` 的返回值会传进下一个 `then`。** 返回 Promise 的话，会自动拆开：
@@ -62,14 +62,16 @@ Promise.resolve(1)
 ```js
 Promise.resolve(1)
   .then((v) => Promise.resolve(v + 1))
-  .then((v) => console.log(v));  // 2
+  .then((v) => console.log(v)); // 2
 ```
 
 ## 错误会一路往后传
 
 ```js
 Promise.resolve()
-  .then(() => { throw new Error("炸了"); })
+  .then(() => {
+    throw new Error("炸了");
+  })
   .then(() => console.log("不会执行"))
   .catch((e) => console.log("接住：", e.message));
 ```
@@ -81,19 +83,16 @@ Promise.resolve()
 ## 四个静态方法
 
 ```js
-Promise.all([a, b, c])       // 全成功才成功，一个失败就失败
-Promise.allSettled([a, b, c]) // 全部结束，返回每项状态
-Promise.race([a, b])         // 谁先结束用谁
-Promise.any([a, b])          // 谁先成功用谁
+Promise.all([a, b, c]); // 全成功才成功，一个失败就失败
+Promise.allSettled([a, b, c]); // 全部结束，返回每项状态
+Promise.race([a, b]); // 谁先结束用谁
+Promise.any([a, b]); // 谁先成功用谁
 ```
 
 ## all 与 allSettled
 
 ```js
-const [books, tags] = await Promise.all([
-  getBooks(),
-  getTags(),
-]);
+const [books, tags] = await Promise.all([getBooks(), getTags()]);
 ```
 
 一个失败就整体失败，适合**几个请求都必须要**的场景。
@@ -126,7 +125,7 @@ Promise.reject(new Error("没人管"));
 
 **每个 Promise 链的末尾都要有 `catch`。**
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 - **报 UnhandledPromiseRejection**：某个分支漏了 catch
 - **`all` 整体失败但只有一个请求挂了**：该用 `allSettled`

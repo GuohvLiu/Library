@@ -113,7 +113,7 @@ const rows = await prisma.$queryRaw`
 
 **该写 SQL 的时候就写 SQL，不用较劲。**
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 - **改了 schema 没生效**：没跑 `generate`
 - **迁移报 drift**：数据库被手动改过

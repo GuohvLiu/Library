@@ -112,7 +112,8 @@ Cookie 加了 httpOnly，XSS 偷不到
 // 登录
 app.post("/login", async (req, res) => {
   const user = await verifyPassword(req.body.name, req.body.password);
-  if (!user) return res.status(401).json({ ok: false, message: "账号或密码不对" });
+  if (!user)
+    return res.status(401).json({ ok: false, message: "账号或密码不对" });
 
   const token = signToken({ uid: user.id });
   res.cookie("token", token, {
@@ -133,7 +134,7 @@ app.post("/logout", (req, res) => {
 });
 ```
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 - **登录后刷新就掉线**：Cookie 没设 `path: "/"`，或者 domain 不对
 - **`secure` 开了但本地是 http**：Cookie 设不上

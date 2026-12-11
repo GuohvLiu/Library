@@ -11,11 +11,11 @@ updated: 2026-12-10
 ## 那条命令
 
 ```yaml
-      - name: 发布到 Cloudflare
-        run: npm run deploy -w @library/api-worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+- name: 发布到 Cloudflare
+  run: npm run deploy -w @library/api-worker
+  env:
+    CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
 
 `npm run deploy` 在 worker 包里就是 `wrangler deploy`。两个环境变量让它跳过登录。
@@ -91,10 +91,10 @@ Account → Workers Scripts → Edit
 Actions 里跑 `wrangler` 也可以调 D1：
 
 ```yaml
-      - run: npx wrangler d1 migrations apply beehive --remote
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+- run: npx wrangler d1 migrations apply beehive --remote
+  env:
+    CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 ```
 
 迁移放 CI 里跑，要确认两件事：幂等、不会和发布并发。
@@ -109,7 +109,7 @@ Actions 里跑 `wrangler` 也可以调 D1：
 
 两边对着看：那边讲"什么时候跑"，这边讲"跑起来之后发到哪"。
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 **`Authentication error [code: 10000]`。** 令牌不对或权限不够。
 

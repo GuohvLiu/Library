@@ -116,7 +116,7 @@ Failed to resolve import "./xxx"
 
 **路径大小写在 Windows 上不敏感，在 Linux 上敏感。** 本地能跑 CI 挂掉就是这个。
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 - **dev 快但页面报 404**：`index.html` 位置不对
 - **接口全 404**：代理没配，或者 base 路径不对

@@ -223,7 +223,7 @@ this.$store.dispatch("user/load");
 
 **忘了 `namespaced: true` 会怎样**：所有模块的 mutation 名混在一个命名空间里，两个模块都有 `SET_INFO` 就互相覆盖。
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 - **`this.$store is undefined`**：`main.js` 里没 `new Vue({ store })`
 - **mutation 里改了没用**：拼错类型名，Vuex 不会报错，只是什么都不发生

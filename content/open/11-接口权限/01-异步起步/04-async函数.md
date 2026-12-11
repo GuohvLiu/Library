@@ -40,11 +40,13 @@ load().then((data) => console.log(data));
 ## 返回值的包装
 
 ```js
-async function a() { return 1; }
-a() instanceof Promise;  // true
+async function a() {
+  return 1;
+}
+a() instanceof Promise; // true
 
-async function b() { }
-b();  // Promise<undefined>
+async function b() {}
+b(); // Promise<undefined>
 ```
 
 所以 `await` 一个 async 函数的调用，拿到的是 `return` 的值。
@@ -138,7 +140,7 @@ then      链式清晰，偶尔更短
 
 **业务代码一律 `await`。** 只有在需要显式并行、或者写工具函数时用 `then` 更省事。
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 - **循环里的请求没有都发出去**：`forEach` 里用了 `await`
 - **try/catch 没接住**：忘了 `await`，拿到的是 Promise 本身

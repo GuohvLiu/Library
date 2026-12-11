@@ -96,9 +96,9 @@ import { useCounterStore } from "@/stores/counter";
 
 const store = useCounterStore();
 
-store.count;      // 读
-store.inc();      // 改
-store.double;     // 派生
+store.count; // 读
+store.inc(); // 改
+store.double; // 派生
 ```
 
 带 `store.` 前缀最稳妥，一眼看出数据来自仓库。
@@ -197,7 +197,7 @@ const { isLogin, isAdmin } = storeToRefs(store);
 </template>
 ```
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 - **`getActivePinia was called but there was no active Pinia`**：`main.js` 里忘了 `use(createPinia())`
 - **解构后不响应**：没用 `storeToRefs`

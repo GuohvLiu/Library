@@ -13,10 +13,15 @@ updated: 2026-12-10
 ```ts
 export default {
   fetch: app.fetch,
-  async scheduled(controller: ScheduledController, env: Bindings): Promise<void> {
-    console.log(`scheduled run at ${new Date(controller.scheduledTime).toISOString()}`);
+  async scheduled(
+    controller: ScheduledController,
+    env: Bindings,
+  ): Promise<void> {
+    console.log(
+      `scheduled run at ${new Date(controller.scheduledTime).toISOString()}`,
+    );
     await runScheduled(env);
-  }
+  },
 } satisfies ExportedHandler<Bindings>;
 ```
 
@@ -50,7 +55,7 @@ export async function runScheduled(env: Bindings): Promise<void> {
 
   await notify(
     env,
-    `蜂巢授权平台备份失败：${outcome.message ?? "unknown error"}\n时间：${new Date(outcome.at).toISOString()}`
+    `蜂巢授权平台备份失败：${outcome.message ?? "unknown error"}\n时间：${new Date(outcome.at).toISOString()}`,
   );
 }
 ```
@@ -99,7 +104,7 @@ await fetch("https://beehive.guohv.com/api/backup", { ... });
 
 唯一例外是你要验证"线上那个版本"，那属于健康检查，不属于业务。
 
-## 怎么知道它坏了
+## 怎么知道它出错了
 
 **`scheduled` 报 `env.DB is undefined`。** 绑定没配，或者本地 `dev` 时没起本地库。
 
