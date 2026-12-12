@@ -154,22 +154,24 @@ export const text = {
 
   search: {
     dialogLabel: "站内搜索",
-    placeholder: "搜书名、章名，或者正文里的词",
+    placeholder: "搜书名、章名，或者摘要里的词",
     clear: "清空",
     empty: (keyword: string) =>
       `没有找到「${keyword}」，换个词，或者只留两个字试试`,
     loading: "正在取索引…",
-    hint: "试试 D1、额度、目录命名、代码块",
+    hint: "试试 网盘、Workflow、目录命名",
     keys: "↑ ↓ 选择 · Enter 打开 · Esc 关闭",
     esc: "Esc",
     count: (total: number) => `${total} 条`,
     error: "索引读取失败",
     // 命中项右侧的小徽章，按来源区分
     badge: {
+      book: "整本书",
       notes: "章",
       treasure: "条目",
     },
     path: {
+      book: "全部章节",
       notes: (volume: string) => volume,
       treasure: "百度网盘 · 站外链接",
     },

@@ -112,8 +112,9 @@ interface SearchDocBase {
   id: string;
   title: string;
   summary: string;
-  text: string;
   href: string;
+  // 书和分类本身也进索引，跟具体的章、条目区分开
+  kind: "book" | "chapter";
 }
 
 export interface NotesSearchDoc extends SearchDocBase {

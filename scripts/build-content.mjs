@@ -123,20 +123,6 @@ function guessFormat(src) {
   return dot > 0 ? name.slice(dot + 1).toUpperCase() : "";
 }
 
-// 索引里只留纯文本，标签、样式、代码高亮标记都不进搜索库
-function toPlainText(html) {
-  return html
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 async function buildBook(projectId, bookDir, manifestFile, manifest, dirOrder) {
   const volumeNames = (await readdir(bookDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
@@ -175,11 +161,11 @@ async function buildBook(projectId, bookDir, manifestFile, manifest, dirOrder) {
       docs.push({
         id: `${projectId}/${volume.order}/${chapter.order}`,
         scope: "notes",
+        kind: "chapter",
         title: payload.title,
         summary: payload.summary,
         volume: volume.title,
-        href: `/${projectId}/${volume.order}/${chapter.order}`,
-        text: toPlainText(payload.html)
+        href: `/${projectId}/${volume.order}/${chapter.order}`
       });
     }
 
@@ -217,6 +203,17 @@ async function buildBook(projectId, bookDir, manifestFile, manifest, dirOrder) {
   }
 
   await writeJson(path.join(outputDir, "notes", projectId, "book.json"), book);
+
+  // 书本身也占一条：搜书名或者书摘要时，先给出整本，再往下才是各章
+  docs.unshift({
+    id: projectId,
+    scope: "notes",
+    kind: "book",
+    title: card.name,
+    summary: card.summary,
+    volume: "",
+    href: `/${projectId}`
+  });
 
   // 一本书一个分片，文件名带 scope，书 id 和分类 id 撞了也不会互相覆盖
   await writeJson(path.join(outputDir, "search", `notes-${projectId}.json`), {
@@ -359,7 +356,6 @@ async function buildTreasure() {
       });
 
       // 条目可以不写摘要：书名、格式、分类拼一句兜底文本，只进搜索，不写回文件
-      const bodyText = toPlainText(payload.html);
       const summaryText =
         payload.summary ||
         [payload.title, payload.format, manifest.name, ...payload.tags].filter(Boolean).join(" · ");
@@ -367,10 +363,10 @@ async function buildTreasure() {
       docs.push({
         id: `${id}/${resource.order}`,
         scope: "treasure",
+        kind: "chapter",
         title: payload.title,
         summary: summaryText,
-        href: `/treasure/${id}/${resource.order}`,
-        text: bodyText || summaryText
+        href: `/treasure/${id}/${resource.order}`
       });
 
       entries.push({

@@ -31,7 +31,7 @@ function countIn(text: string, gram: string, cap: number): number {
   return count;
 }
 
-const WEIGHT = { title: 60, group: 8, summary: 14, text: 2 };
+const WEIGHT = { title: 60, group: 8, summary: 20 };
 const SNIPPET_LENGTH = 58;
 const BREAKS = "，。；：！？、";
 const LEASH = 12;
@@ -82,7 +82,6 @@ export function searchDocs(sources: SearchSource[], keyword: string, limit = 8):
     const title = doc.title.toLowerCase();
     const summary = doc.summary.toLowerCase();
     const group = doc.group.toLowerCase();
-    const text = doc.text.toLowerCase();
 
     let score = 0;
     let seed = -1;
@@ -92,10 +91,7 @@ export function searchDocs(sources: SearchSource[], keyword: string, limit = 8):
       if (group.includes(gram)) score += WEIGHT.group;
       score += countIn(summary, gram, 3) * WEIGHT.summary;
 
-      const inText = countIn(text, gram, 6);
-      score += inText * WEIGHT.text;
-
-      if (seed < 0 && inText > 0) seed = text.indexOf(gram);
+      if (seed < 0 && summary.includes(gram)) seed = summary.indexOf(gram);
     }
 
     // 整串连续命中比零散的两字命中更像用户想找的那章，再抬一档
@@ -105,8 +101,7 @@ export function searchDocs(sources: SearchSource[], keyword: string, limit = 8):
 
     hits.push({
       ...doc,
-      href: doc.href,
-      snippet: cutSnippet(doc.text, seed),
+      snippet: cutSnippet(doc.summary, seed),
       score
     });
   }

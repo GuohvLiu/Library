@@ -24,10 +24,15 @@ const hits = computed<SearchHit[]>(() => searchDocs(sources.value, keyword.value
 
 const parts = (text: string) => splitByPhrase(text, keyword.value);
 
-const pathOf = (hit: SearchHit) =>
-  hit.scope === "notes" ? text.search.path.notes(hit.volume) : text.search.path.treasure;
+const pathOf = (hit: SearchHit) => {
+  if (hit.kind === "book") return text.search.path.book;
+  return hit.scope === "notes" ? text.search.path.notes(hit.volume) : text.search.path.treasure;
+};
 
-const badgeOf = (hit: SearchHit) => (hit.scope === "treasure" ? text.search.badge.treasure : text.search.badge.notes);
+const badgeOf = (hit: SearchHit) => {
+  if (hit.kind === "book") return text.search.badge.book;
+  return hit.scope === "treasure" ? text.search.badge.treasure : text.search.badge.notes;
+};
 
 async function ensureSources() {
   if (sources.value.length || loading.value) return;
@@ -168,7 +173,7 @@ onBeforeUnmount(() => {
                     }}</span>
                   </span>
                   <span class="hit__badge" :class="{ 'is-treasure': hit.scope === 'treasure' }">{{ badgeOf(hit) }}</span>
-                  <span class="hit__book">{{ hit.group }}</span>
+                  <span v-if="hit.kind !== 'book'" class="hit__book">{{ hit.group }}</span>
                 </span>
                 <span class="hit__path">{{ pathOf(hit) }}</span>
                 <span class="hit__snippet">
