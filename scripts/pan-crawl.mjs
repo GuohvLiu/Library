@@ -127,14 +127,8 @@ async function dropLinks(keys) {
   return dropped;
 }
 
-async function syncCategory(category, today) {
-  const items = await listEntries(category);
+async function syncCategory(category, items, today) {
   const { known, max } = await readExisting(category);
-
-  // 目录突然空了，多半是接口抽风或路径写错，先不动本地
-  if (!items.length && known.size) {
-    return [`${category}`, "  网盘这边返回 0 项，先按异常处理，本地一条没删"];
-  }
 
   const fresh = items.filter((item) => !known.has(item.name));
   const names = new Set(items.map((item) => item.name));
@@ -253,6 +247,23 @@ async function shareOne(category, name) {
   console.log([name, `  ${share.link}`, `  提取码 ${share.pwd}`].join("\n"));
 }
 
+// 每个目录都先看一遍，判断要不要动手靠的是总数，不是单看某一个
+async function scanAll(categories) {
+  const scanned = new Map();
+
+  for (const category of categories) scanned.set(category, await listEntries(category));
+
+  return scanned;
+}
+
+async function localTotal(categories) {
+  let total = 0;
+
+  for (const category of categories) total += (await readExisting(category)).known.size;
+
+  return total;
+}
+
 async function main() {
   const shareAt = args.indexOf("--share");
   if (shareAt !== -1) {
@@ -261,15 +272,29 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const categories = only ? [only] : await readCategories();
+  const all = await readCategories();
+  const categories = only ? [only] : all;
   const out = [];
 
   if (reset) out.push(...(await resetAll(categories, today)));
 
+  const scanned = await scanAll(all);
+  const listed = [...scanned.values()].reduce((sum, items) => sum + items.length, 0);
+  const local = await localTotal(all);
+
+  // 一个目录都列不出来、本地却还留着条目，才像是接口抽风或路径挪了
+  // 只要有一个目录能列出东西，说明接口和路径都通，空的那几个就是真删了，照常同步
+  if (!reset && !listed && local) {
+    out.push(dry ? "模式：只看不写" : "模式：写入", "");
+    out.push(`${all.length} 个目录一条都没列出来，按异常处理，本地一条没动`);
+    console.log(out.join("\n"));
+    return;
+  }
+
   out.push(dry ? "模式：只看不写" : "模式：写入", "");
 
   for (const category of categories) {
-    out.push(...(await syncCategory(category, today)), "");
+    out.push(...(await syncCategory(category, scanned.get(category) ?? [], today)), "");
   }
 
   console.log(out.join("\n"));
