@@ -64,7 +64,7 @@ export const text = {
     stats: {
       categories: "个分类",
       resources: "个条目",
-      books: "个经验",
+      books: "本书籍",
       chapters: "章成稿",
       since: "建站",
     },

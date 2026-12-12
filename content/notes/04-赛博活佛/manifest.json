@@ -2,7 +2,7 @@
   "id": "cloudflare",
   "order": 4,
   "name": "Cloudflare 应用手册",
-  "summary": "从第一个 Worker 到一个跑着的系统：路由、D1、R2、定时任务、密钥与回滚，全部按两个真实项目讲透",
-  "tags": ["Workers", "D1", "R2", "Hono"],
-  "status": "待整理"
+  "summary": "从第一个 Worker 到一个跑着的系统：路由、D1、R2、KV、Durable Objects、定时任务、密钥与回滚，再补上没有服务器时最缺的那几块，最后把平台剩下的能力逐个数清",
+  "tags": ["Workers", "D1", "R2", "KV", "Durable Objects", "Workers AI", "Vectorize", "Hono"],
+  "status": "整理中"
 }
