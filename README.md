@@ -142,14 +142,14 @@ library/
 
 界面上的文字、站点身份、状态名都不许写死在组件里：
 
-| 位置                              | 管什么                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| `app/web/site.json`               | 站点名、标识、描述、语言、主题色、主题存储键、外链、许可、sw 版本            |
-| `app/web/src/config/site.ts`      | 读上面那份 JSON，导出给代码用                                                |
-| `app/web/src/config/text.ts`      | 全部界面文案，带插值的写成函数                                               |
+| 位置                              | 管什么                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| `app/web/site.json`               | 站点名、标识、描述、语言、主题色、主题存储键、外链、友链、许可、sw 版本                |
+| `app/web/src/config/site.ts`      | 读上面那份 JSON，导出给代码用                                                          |
+| `app/web/src/config/text.ts`      | 全部界面文案，带插值的写成函数                                                         |
 | `app/web/src/constants/status.ts` | 链接状态的取值与显示名；书与分类的状态写在各自 `manifest.json`，这里只登记显示名与款式 |
-| `app/web/src/utils/date.ts`       | 日期格式化，`updated` 的显示统一走这里                                       |
-| `app/web/src/styles/tokens.css`   | 设计 token：栅格宽度、圆角、主色、警示色、状态标配色                         |
+| `app/web/src/utils/date.ts`       | 日期格式化，`updated` 的显示统一走这里                                                 |
+| `app/web/src/styles/tokens.css`   | 设计 token：栅格宽度、圆角、主色、警示色、状态标配色                                   |
 
 `site.json` 在构建时被 Vite 配置读走，注入到 `index.html`、`manifest.webmanifest`、`sw.js`，所以改站点名不用动这三处；改完要重启 `npm run dev`，热更新不会重读它。
 
