@@ -18,6 +18,14 @@ const year = new Date().getFullYear();
         <span class="footer__desc">{{ text.footer.tagline }}</span>
       </div>
 
+      <nav class="footer__friends">
+        <span class="footer__flabel">{{ text.footer.friends }}</span>
+        <template v-for="friend in site.friends" :key="friend.url">
+          <span class="footer__fdot" aria-hidden="true">·</span>
+          <a :href="friend.url" target="_blank" rel="noreferrer">{{ friend.name }}</a>
+        </template>
+      </nav>
+
       <p class="footer__base">
         <span>{{ text.footer.copyright(year) }}</span>
         <span class="footer__dot">·</span>
@@ -75,7 +83,7 @@ const year = new Date().getFullYear();
 .footer__inner {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   max-width: var(--lib-content-width);
   margin: 0 auto;
   padding: 12px 28px;
@@ -116,6 +124,39 @@ const year = new Date().getFullYear();
   font-size: 12.5px;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.footer__friends {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--lib-color-text-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+
+  a {
+    color: var(--lib-color-text-muted);
+    text-decoration: none;
+    padding-bottom: 1px;
+    border-bottom: 1px solid transparent;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+
+    &:hover {
+      color: var(--lib-color-primary);
+      border-bottom-color: var(--lib-color-primary);
+    }
+  }
+}
+
+.footer__flabel {
+  opacity: 0.6;
+  padding-right: 2px;
+}
+
+.footer__fdot {
+  opacity: 0.5;
 }
 
 .footer__base {
@@ -160,13 +201,30 @@ const year = new Date().getFullYear();
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .footer__desc {
     display: none;
   }
 
   .footer__base {
     white-space: normal;
+  }
+}
+
+@media (max-width: 900px) {
+  .footer__inner {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .footer__base {
+    order: 3;
+    margin-left: 0;
+  }
+
+  .footer__links {
+    order: 4;
+    margin-left: auto;
   }
 }
 
@@ -178,14 +236,21 @@ const year = new Date().getFullYear();
     padding: 12px 16px 14px;
   }
 
+  .footer__friends {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
   .footer__base {
-    margin-left: 0;
+    order: 0;
     flex-wrap: wrap;
     gap: 6px;
   }
 
   .footer__links {
+    order: 0;
     align-self: flex-end;
+    margin-left: 0;
   }
 }
 </style>
