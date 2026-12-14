@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 import BrandMark from "./BrandMark.vue";
+import FriendIcon from "./FriendIcon.vue";
 import { site } from "../config/site";
 import { text } from "../config/text";
 
@@ -18,14 +19,6 @@ const year = new Date().getFullYear();
         <span class="footer__desc">{{ text.footer.tagline }}</span>
       </div>
 
-      <nav class="footer__friends">
-        <span class="footer__flabel">{{ text.footer.friends }}</span>
-        <template v-for="friend in site.friends" :key="friend.url">
-          <span class="footer__fdot" aria-hidden="true">·</span>
-          <a :href="friend.url" target="_blank" rel="noreferrer">{{ friend.name }}</a>
-        </template>
-      </nav>
-
       <p class="footer__base">
         <span>{{ text.footer.copyright(year) }}</span>
         <span class="footer__dot">·</span>
@@ -41,7 +34,7 @@ const year = new Date().getFullYear();
           target="_blank"
           rel="noreferrer"
           :aria-label="text.footer.links.github"
-          :title="text.footer.links.github"
+          :data-tip="text.footer.links.github"
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path
@@ -56,7 +49,7 @@ const year = new Date().getFullYear();
           target="_blank"
           rel="noreferrer"
           :aria-label="text.footer.links.source"
-          :title="text.footer.links.source"
+          :data-tip="text.footer.links.source"
         >
           <svg
             viewBox="0 0 24 24"
@@ -68,6 +61,19 @@ const year = new Date().getFullYear();
           >
             <path d="M9 7 4 12l5 5M15 7l5 5-5 5" />
           </svg>
+        </a>
+
+        <a
+          v-for="friend in site.friends"
+          :key="friend.url"
+          class="footer__icon"
+          :href="friend.url"
+          target="_blank"
+          rel="noreferrer"
+          :aria-label="friend.name"
+          :data-tip="friend.name"
+        >
+          <FriendIcon :name="friend.icon" />
         </a>
       </div>
     </div>
@@ -126,39 +132,6 @@ const year = new Date().getFullYear();
   text-overflow: ellipsis;
 }
 
-.footer__friends {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--lib-color-text-muted);
-  font-size: 11.5px;
-  white-space: nowrap;
-
-  a {
-    color: var(--lib-color-text-muted);
-    text-decoration: none;
-    padding-bottom: 1px;
-    border-bottom: 1px solid transparent;
-    transition:
-      color 0.15s,
-      border-color 0.15s;
-
-    &:hover {
-      color: var(--lib-color-primary);
-      border-bottom-color: var(--lib-color-primary);
-    }
-  }
-}
-
-.footer__flabel {
-  opacity: 0.6;
-  padding-right: 2px;
-}
-
-.footer__fdot {
-  opacity: 0.5;
-}
-
 .footer__base {
   display: flex;
   align-items: center;
@@ -180,6 +153,7 @@ const year = new Date().getFullYear();
 }
 
 .footer__icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 28px;
@@ -198,6 +172,43 @@ const year = new Date().getFullYear();
   svg {
     width: 16px;
     height: 16px;
+  }
+
+  /* 名字平时收起来，指上去才浮出来 */
+  &::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background-color: var(--lib-color-text);
+    color: var(--lib-color-bg);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 2px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* 最右一个贴着页边，气泡改左对齐免得顶出去 */
+  &:last-of-type::after {
+    left: auto;
+    right: 0;
+    transform: translate(0, 2px);
+  }
+
+  &:last-of-type:hover::after {
+    transform: translate(0, 0);
   }
 }
 
@@ -234,11 +245,6 @@ const year = new Date().getFullYear();
     align-items: flex-start;
     gap: 10px;
     padding: 12px 16px 14px;
-  }
-
-  .footer__friends {
-    flex-wrap: wrap;
-    white-space: normal;
   }
 
   .footer__base {
