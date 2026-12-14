@@ -17,6 +17,11 @@
     "github": "https://github.com/GuohvLiu",
     "repo": "https://github.com/GuohvLiu/Library"
   },
+  "friends": [
+    { "name": "HvBlog", "url": "https://blog.guohv.com" },
+    { "name": "Beehive", "url": "https://beehive.guohv.com" },
+    { "name": "主页", "url": "https://www.guohv.com" }
+  ],
   "license": {
     "code": "MIT",
     "content": "CC BY-NC-SA 4.0"
