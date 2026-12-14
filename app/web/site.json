@@ -20,7 +20,7 @@
   "friends": [
     { "name": "HvBlog", "url": "https://blog.guohv.com" },
     { "name": "Beehive", "url": "https://beehive.guohv.com" },
-    { "name": "主页", "url": "https://www.guohv.com" }
+    { "name": "Home", "url": "https://www.guohv.com" }
   ],
   "license": {
     "code": "MIT",
