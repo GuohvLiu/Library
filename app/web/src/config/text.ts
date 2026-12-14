@@ -48,7 +48,6 @@ export const text = {
     copyright: (year: number) => `© ${year} ${brand}`,
     contentLicense: `内容以 ${site.license.content} 发布`,
     hosting: "GitHub · Cloudflare",
-    friends: "友链",
     links: {
       github: "GitHub",
       source: "源码",
