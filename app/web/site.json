@@ -13,10 +13,6 @@
     "brand": "#3b5bdb"
   },
   "themeStorageKey": "lib-theme",
-  "links": {
-    "github": "https://github.com/GuohvLiu",
-    "repo": "https://github.com/GuohvLiu/library"
-  },
   "friends": [
     { "name": "hv-blog", "url": "https://blog.guohv.com", "icon": "blog" },
     { "name": "beehive", "url": "https://beehive.guohv.com", "icon": "bee" },
