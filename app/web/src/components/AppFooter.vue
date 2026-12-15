@@ -206,22 +206,17 @@ const year = new Date().getFullYear();
 
 @media (max-width: 767px) {
   .footer__inner {
-    flex-direction: column;
-    align-items: flex-start;
     gap: 10px;
-    padding: 12px 16px 14px;
+    padding: 12px 16px;
   }
 
+  /* 窄屏放不下版权那行，收起来，页脚只留品牌与友链 */
   .footer__base {
-    order: 0;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: none;
   }
 
   .footer__links {
-    order: 0;
-    align-self: flex-end;
-    margin-left: 0;
+    margin-left: auto;
   }
 }
 </style>
