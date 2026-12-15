@@ -147,10 +147,6 @@ onBeforeUnmount(() => {
               {{ item.name }}
               <span class="sheet__count">{{ text.header.chapters(item.chapters) }}</span>
             </RouterLink>
-
-            <a class="sheet__link sheet__link--out" :href="site.links.repo" target="_blank" rel="noreferrer">
-              {{ text.footer.links.github }}
-            </a>
           </div>
         </div>
       </Transition>
