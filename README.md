@@ -2,7 +2,7 @@
 
 书架分馆：私家笔记放自己写的书，珍藏馆分类整理值得留下的资料。全站纯静态、免登录，构建完就是一堆文件。
 
-[![许可](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-3b5bdb?style=flat-square)](LICENSE)[![内容许可](https://img.shields.io/badge/%E5%86%85%E5%AE%B9-CC%20BY--NC--SA%204.0-3b5bdb?style=flat-square)](LICENSE-CONTENT.md)[![ci](https://img.shields.io/github/actions/workflow/status/GuohvLiu/Library/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/GuohvLiu/Library/actions/workflows/ci.yml)[![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)[![Vite](https://img.shields.io/badge/Vite-7-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)[![Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white) ](https://workers.cloudflare.com)
+[![许可](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-3b5bdb?style=flat-square)](LICENSE)[![内容许可](https://img.shields.io/badge/%E5%86%85%E5%AE%B9-CC%20BY--NC--SA%204.0-3b5bdb?style=flat-square)](LICENSE-CONTENT.md)[![ci](https://img.shields.io/github/actions/workflow/status/GuohvLiu/library/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/GuohvLiu/library/actions/workflows/ci.yml)[![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org)[![Vite](https://img.shields.io/badge/Vite-7-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)[![Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white) ](https://workers.cloudflare.com)
 
 私家笔记是 Markdown 写的书，珍藏馆是带网盘地址的条目，构建时全部编译成 JSON。运行时只有静态文件和一个兜底的 Worker——没有数据库，没有登录，也没有后台。
 
@@ -38,7 +38,7 @@
 需要 Node.js 22 及以上，包管理器用 npm。
 
 ```bash
-git clone https://github.com/GuohvLiu/Library.git
+git clone https://github.com/GuohvLiu/library.git
 cd Library
 npm install
 npm run dev
