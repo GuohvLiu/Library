@@ -24,6 +24,8 @@ const actions = ref<HTMLElement | null>(null);
 async function toggleMenu() {
   menuOpen.value = !menuOpen.value;
   if (!menuOpen.value || projects.value.length) return;
+  // 窄屏菜单只放两个入口，书单不必取
+  if (!window.matchMedia("(min-width: 768px)").matches) return;
 
   try {
     projects.value = (await loadNotesIndex()).projects;
@@ -139,15 +141,17 @@ onBeforeUnmount(() => {
           <RouterLink class="sheet__link" to="/">{{ text.header.tabs.notes }}</RouterLink>
           <RouterLink class="sheet__link" to="/treasure">{{ text.header.tabs.treasure }}</RouterLink>
 
-          <p class="sheet__label">{{ text.header.shelf }}</p>
-          <RouterLink v-for="item in projects" :key="item.id" class="sheet__link" :to="item.href">
-            {{ item.name }}
-            <span class="sheet__count">{{ text.header.chapters(item.chapters) }}</span>
-          </RouterLink>
+          <div class="sheet__extra">
+            <p class="sheet__label">{{ text.header.shelf }}</p>
+            <RouterLink v-for="item in projects" :key="item.id" class="sheet__link" :to="item.href">
+              {{ item.name }}
+              <span class="sheet__count">{{ text.header.chapters(item.chapters) }}</span>
+            </RouterLink>
 
-          <a class="sheet__link sheet__link--out" :href="site.links.github" target="_blank" rel="noreferrer">
-            {{ text.footer.links.github }}
-          </a>
+            <a class="sheet__link sheet__link--out" :href="site.links.repo" target="_blank" rel="noreferrer">
+              {{ text.footer.links.github }}
+            </a>
+          </div>
         </div>
       </Transition>
     </div>
@@ -368,6 +372,11 @@ onBeforeUnmount(() => {
 
   .header__icon.header__menu {
     display: grid;
+  }
+
+  // 手机上菜单只留两个入口，书单和外部链接不铺开
+  .sheet__extra {
+    display: none;
   }
 }
 

@@ -30,7 +30,7 @@ const year = new Date().getFullYear();
       <div class="footer__links">
         <a
           class="footer__icon"
-          :href="site.links.github"
+          :href="site.links.repo"
           target="_blank"
           rel="noreferrer"
           :aria-label="text.footer.links.github"
@@ -40,26 +40,6 @@ const year = new Date().getFullYear();
             <path
               d="M12 .8A11.2 11.2 0 0 0 8.5 22.6c.6.1.8-.3.8-.6v-2c-3.1.7-3.8-1.5-3.8-1.5-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3.1 1.1a10.8 10.8 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.2-5.1 5.5.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.2 11.2 0 0 0 12 .8Z"
             />
-          </svg>
-        </a>
-
-        <a
-          class="footer__icon"
-          :href="site.links.repo"
-          target="_blank"
-          rel="noreferrer"
-          :aria-label="text.footer.links.source"
-          :data-tip="text.footer.links.source"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M9 7 4 12l5 5M15 7l5 5-5 5" />
           </svg>
         </a>
 

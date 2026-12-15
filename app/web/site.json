@@ -15,12 +15,12 @@
   "themeStorageKey": "lib-theme",
   "links": {
     "github": "https://github.com/GuohvLiu",
-    "repo": "https://github.com/GuohvLiu/Library"
+    "repo": "https://github.com/GuohvLiu/library"
   },
   "friends": [
-    { "name": "HvBlog", "url": "https://blog.guohv.com", "icon": "blog" },
-    { "name": "Beehive", "url": "https://beehive.guohv.com", "icon": "bee" },
-    { "name": "Home", "url": "https://www.guohv.com", "icon": "home" }
+    { "name": "hvblog", "url": "https://blog.guohv.com", "icon": "blog" },
+    { "name": "beehive", "url": "https://beehive.guohv.com", "icon": "bee" },
+    { "name": "home", "url": "https://www.guohv.com", "icon": "home" }
   ],
   "license": {
     "code": "MIT",
