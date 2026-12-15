@@ -50,7 +50,6 @@ export const text = {
     hosting: "GitHub · Cloudflare",
     links: {
       github: "GitHub",
-      source: "源码",
     },
   },
 
