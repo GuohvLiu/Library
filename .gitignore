@@ -17,3 +17,6 @@ app/web/public/content/
 *.log
 .DS_Store
 Thumbs.db
+
+# 私人笔记与草稿，只在本地
+docs/

@@ -1,7 +1,7 @@
 ---
 title: 与Git协作
-summary: 令牌进 secret，发布交给 Actions；构建在仓库、部署在云上，中间只有一条命令
-updated: 2026-12-10
+summary: 令牌进 secret，发布交给 Actions；两段式把检查挡在前面，构建在哪、发到哪都要说清
+updated: 2026-12-17
 ---
 
 :::lead
@@ -78,32 +78,83 @@ jobs:
 
 仓库里真实的那份 `deploy.yml` 比这段多两件事：一是接了 `workflow_run`，爬取或体检跑完之后自动接力发布一次；二是一条长 `if`，用来拦"爬取失败时不要发布"。这两处的逐行解释在《工作流程系统教程》卷四里，这里不重复。**先跑通上面这段，再去加接力。**
 
-## 一个容易忽略的：token 权限要够
+## 令牌要够用
 
-Cloudflare 那枚令牌，权限里必须有：
+Cloudflare 那枚部署令牌，权限里必须有：
 
 ```text
 Account → Workers Scripts → Edit
+Account → Workers KV Storage → Edit
+Zone → Workers Routes → Edit（限 guohv.com）
+Account → Account Settings → Read
 ```
 
-少了这一项，本地可能能发（用的是登录态），CI 一定失败，报 `Authentication error`。
+少了 `Workers Scripts: Edit`，本地可能能发（用的是登录态），CI 一定失败，报 `Authentication error`。**本地成功不能证明 CI 能成**，两套身份。
 
-**本地成功不能证明 CI 能成**，两套身份。
+另外三项各自管一件事：
 
-## 定时任务和内网访问
+- `KV Storage: Edit`：`wrangler deploy` 上传前会核对脚本里声明的 KV 绑定在账号里存在，没权限连核对都做不了。
+- `Workers Routes: Edit`：`routes` 里写 custom domain 时，绑域名这一步走它。
+- `Account Settings: Read`：只在没传账号 ID 时才用得上；workflow 里传了 `CLOUDFLARE_ACCOUNT_ID` 就可以不管，留着是防以后不带 ID 跑。
 
-Actions 里跑 `wrangler` 也可以调 D1：
+区域级权限要先选「特定区域」才能勾，账户级权限只在账户那一组里出现。所以建令牌第一步选起点（Zone 还是 Account）不是随便点的，选错了整份可选列表都不一样，还得「添加新策略」再挂一条。
+
+## 两段式：验证过才发
+
+一个 job 从头干到尾，检查不过也会发出去，因为没东西拦它。拆成两段最省事：
 
 ```yaml
-- run: npx wrangler d1 migrations apply beehive --remote
-  env:
-    CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run build
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
 ```
 
-迁移放 CI 里跑，要确认两件事：幂等、不会和发布并发。
+`needs` 是硬闸门，`check` 红着，`deploy` 根本不启动。`if` 把发布面收窄到主干：分支和 PR 只验证，不碰线上。
 
-**顺序上先迁移后部署**，不然新代码可能引用还没建的列。
+`concurrency` 也要按分支分组并开取消：
+
+```yaml
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+```
+
+没有它，连着推两次就有两个部署同时在跑，谁最后结束谁生效——可能是旧的那次，因为它的构建先开始、上传后完成。
+
+## 工作目录与产物
+
+`workingDirectory` 要指到 `wrangler.jsonc` 所在那层。里面的 `assets.directory` 是相对它的路径，从仓库根直接跑 `wrangler deploy` 会找不到配置。
+
+`dist` 不进仓库，所以 `deploy` 那一段必须自己 `npm run build` 一次。哪怕上一段刚构建过也一样：两个 job 是两台干净的机器，产物不会自己传下去。想省时间就用 `upload-artifact` / `download-artifact` 接一下，代价是多两步。
 
 ## 这一章和另一本书的关系
 

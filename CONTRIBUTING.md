@@ -38,7 +38,7 @@ app/api-worker/   Worker（Hono），目前只留骨架
 content/notes/     私家笔记的书
 content/treasure/ 珍藏馆的条目
 scripts/          内容构建与链接体检
-docs/             工程与内容规范
+manual/           部署说明与设计取舍
 ```
 
 `app/web/public/content/` 是生成物，每次构建前整目录删除，不进仓库，也不要手改。
