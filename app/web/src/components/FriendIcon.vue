@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// icon 取自 site.json，只有 blog、book、bee、home 四种，其余落到房子
+// icon 取自 site.json，画法都收在这一处；认不出的名字落到房子
 defineProps<{ name: string }>();
 </script>
 
@@ -32,6 +32,23 @@ defineProps<{ name: string }>();
     <template v-else-if="name === 'bee'">
       <path d="M12 3 19.5 7.3v9.4L12 21 4.5 16.7V7.3Z" />
       <path d="M12 8.4 15.9 10.6v4.4L12 17.2 8.1 15V10.6Z" />
+    </template>
+
+    <!-- PDF：一张纸，右上角折下来 -->
+    <template v-else-if="name === 'pdf'">
+      <path
+        d="M17.2 20.8H6.8A1.6 1.6 0 0 1 5.2 19.2V4.8A1.6 1.6 0 0 1 6.8 3.2H13.6L18.8 8.4V19.2A1.6 1.6 0 0 1 17.2 20.8Z"
+      />
+      <path d="M13.4 3.4V8.6H18.6" />
+    </template>
+
+    <!-- 截图：四个取景角围住一格龟甲 -->
+    <template v-else-if="name === 'turtle'">
+      <path d="M4 8.4V5.6A1.6 1.6 0 0 1 5.6 4h2.8" />
+      <path d="M15.6 4h2.8A1.6 1.6 0 0 1 20 5.6v2.8" />
+      <path d="M20 15.6v2.8a1.6 1.6 0 0 1-1.6 1.6h-2.8" />
+      <path d="M8.4 20H5.6A1.6 1.6 0 0 1 4 18.4v-2.8" />
+      <rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1.1" />
     </template>
 
     <!-- 门户：一座有门洞的房子 -->
