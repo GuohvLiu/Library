@@ -25,13 +25,13 @@
 
 | 首页 · 私家笔记                       | 首页 · 珍藏馆                         |
 | ------------------------------------- | ------------------------------------- |
-| ![首页](docs/images/home.png)         | ![珍藏馆](docs/images/treasure.png)   |
-| **分类目录**                          | **条目详情**                          |
-| ![分类目录](docs/images/category.png) | ![条目详情](docs/images/resource.png) |
+| ![首页](manual/images/home.png)         | ![珍藏馆](manual/images/treasure.png)   |
+| **分类目录**                            | **条目详情**                            |
+| ![分类目录](manual/images/category.png) | ![条目详情](manual/images/resource.png) |
 
 章页三栏：左侧目录、中间正文、右侧本页目录，代码块带行号、行高亮与复制。
 
-![章页](docs/images/chapter.png)
+![章页](manual/images/chapter.png)
 
 ## 快速开始
 
@@ -68,7 +68,7 @@ npx wrangler login   # 本机只需一次
 npm run deploy
 ```
 
-`deploy` 会先完整构建再部署，Worker 名 `library`，静态产物从 `app/web/dist` 出，域名走 `library.guohv.com`。域名绑定、Actions 权限、回滚办法在 [docs/部署说明.md](docs/部署说明.md)。
+`deploy` 会先完整构建再部署，Worker 名 `library`，静态产物从 `app/web/dist` 出，域名走 `library.guohv.com`。域名绑定、Actions 权限、回滚办法在 [manual/部署说明.md](manual/部署说明.md)。
 
 其余脚本——`typecheck`、`check:links`、单独重编内容——看下面的[常用命令](#常用命令)。
 
@@ -113,7 +113,7 @@ library/
 │   ├── notes/                私家笔记：manifest + 卷目录 + 章 md
 │   └── treasure/             珍藏馆：分类 manifest + 条目 md + health.json
 ├── scripts/                  内容构建、Markdown 渲染、链接体检
-├── docs/                     部署说明、设计取舍、页面截图
+├── manual/                   部署说明、设计取舍、页面截图
 ├── assets/brand/             标识源文件与品牌展示页
 └── package.json              根，只做编排
 ```
@@ -177,9 +177,9 @@ library/
 
 ## 部署上线
 
-Worker 名 `library`，静态产物来自 `app/web/dist`，`/api/*` 先过 Worker，其余走 SPA 回退，自定义域 `library.guohv.com`。域名、权限、回滚、常见问题都写在 [docs/部署说明.md](docs/部署说明.md)。
+Worker 名 `library`，静态产物来自 `app/web/dist`，`/api/*` 先过 Worker，其余走 SPA 回退，自定义域 `library.guohv.com`。域名、权限、回滚、常见问题都写在 [manual/部署说明.md](manual/部署说明.md)。
 
-为什么是这套架构、放弃了哪些方案，写在 [docs/设计取舍.md](docs/设计取舍.md)。
+为什么是这套架构、放弃了哪些方案，写在 [manual/设计取舍.md](manual/设计取舍.md)。
 
 ## 项目状态
 
