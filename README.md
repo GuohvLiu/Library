@@ -177,7 +177,7 @@ library/
 
 ## 部署上线
 
-Worker 名 `library`，静态产物来自 `app/web/dist`，`/api/*` 先过 Worker，其余走 SPA 回退，自定义域 `library.guohv.com`。域名、权限、回滚、常见问题都写在 [manual/部署说明.md](manual/部署说明.md)。
+Worker 名 `library`，静态产物来自 `app/web/dist`，`/api/*` 先过 Worker，其余走 SPA 回退，自定义域 `library.guohv.com`。推 `main` 由 `.github/workflows/deploy.yml` 发布，仓库里要放 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID` 两条密钥。域名、令牌权限、密钥怎么填、回滚、常见问题都写在 [manual/部署说明.md](manual/部署说明.md)。
 
 为什么是这套架构、放弃了哪些方案，写在 [manual/设计取舍.md](manual/设计取舍.md)。
 
